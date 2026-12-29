@@ -1,0 +1,90 @@
+import OpenAI from 'openai';
+import { z } from 'zod';
+
+/** The first model does the work. The second steps in when the first is busy or down. */
+export const MODELS = ['gemini-4-hydrogen-medium', 'gemini-helium'] as const;
+
+/** An error whose message is safe and useful to show. */
+export class AiError extends Error {}
+const BUSY = 'The checker is busy right now. Wait a minute, then try again.';
+
+type Ask<T extends z.ZodType> = {
+  system: string;
+  documents: string;
+  task: string;
+  schema: T;
+  signal?: AbortSignal;
+};
+
+/** Some models wrap their JSON in a code fence or a sentence. */
+const onlyJson = (text: string) => text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
+
+/** Sends one question about the documents to Gemini through the AI provider and returns an answer that matches the schema. */
+export async function ask<T extends z.ZodType>(req: Ask<T>): Promise<z.infer<T>> {
+  const apiKey = process.env.AI_API_KEY?.trim();
+  if (!apiKey) throw new AiError('This site has no AI_API_KEY yet, so it can’t check policies.');
+  const client = new OpenAI({
+    apiKey,
+    baseURL: process.env.AI_BASE_URL?.trim() || '',
+    organization: null,
+    project: null,
+    timeout: 240_000,
+    maxRetries: 0,
+  });
+  for (const [n, model] of MODELS.entries()) {
+    try {
+      return req.schema.parse(JSON.parse(onlyJson(await run(client, model, req))));
+    } catch (e) {
+      const last = n === MODELS.length - 1;
+      if (last || req.signal?.aborted || !canRetry(e)) throw e;
+      console.warn(`${model} failed (${reason(e)}), trying ${MODELS[n + 1]}`);
+    }
+  }
+  throw new AiError(BUSY);
+}
+
+/** A bad key fails the same way on every model. Anything else may work on the next one. */
+const canRetry = (e: unknown) => !(e instanceof OpenAI.APIError && (e.status === 401 || e.status === 403));
+/** For the server log. Never includes the policy or the answer. */
+const reason = (e: unknown) =>
+  e instanceof OpenAI.APIError ? `status ${e.status ?? 'none'}` : e instanceof Error ? e.name : 'unknown';
+
+async function run(
+  client: OpenAI,
+  model: string,
+  { system, documents, task, schema, signal }: Ask<z.ZodType>,
+) {
+  const { $schema: _, ...json } = z.toJSONSchema(schema) as Record<string, unknown>;
+  const stream = await client.chat.completions.create(
+    {
+      model,
+      stream: true,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: `<documents>\n${documents}\n</documents>\n\n${task}` },
+      ],
+      response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema: json } },
+    },
+    { signal },
+  );
+  let text = '';
+  let finish: string | null = null;
+  for await (const chunk of stream) {
+    const choice = chunk.choices?.[0];
+    text += choice?.delta?.content ?? '';
+    finish = choice?.finish_reason ?? finish;
+  }
+  if (finish === 'length')
+    throw new AiError('This policy is too long to check in one go. Upload fewer files.');
+  if (finish === 'content_filter') throw new AiError('The AI declined to read this document.');
+  return text;
+}
+
+/** Turns any failure into one sentence for the visitor. The cause goes to the server log. */
+export function explainError(e: unknown): string {
+  console.error(`Check failed: ${e instanceof AiError ? e.message : reason(e)}`);
+  if (e instanceof AiError) return e.message;
+  if (e instanceof OpenAI.APIError)
+    return e.status === 401 || e.status === 403 ? 'This site can’t reach its AI right now.' : BUSY;
+  return 'The AI’s answer could not be read. Try again.';
+}
