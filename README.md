@@ -36,13 +36,14 @@
 
 ## Run it yourself
 
-You need [Node 24](https://nodejs.org), [pnpm](https://pnpm.io/installation) and an AI provider key.
+You need [Node 24](https://nodejs.org), [pnpm](https://pnpm.io/installation) and a key from an AI provider with an
+OpenAI-compatible API.
 
 ```sh
 git clone https://github.com/madhav23bansal/aslicover.git
 cd aslicover
 pnpm install
-cp .env.example .env.local   # add your key as AI_API_KEY
+cp .env.example .env.local   # add your provider's address and key
 pnpm dev
 ```
 
@@ -56,14 +57,24 @@ Open http://127.0.0.1:4330. The sample report works without a key.
 3. **Fixed rules give the score.** They live in [`src/lib/score.ts`](src/lib/score.ts). Key terms and limits were checked
    against IRDAI's rules. Targets, such as ₹25 lakh of cover, and the points for each rule are this project's own judgement.
 
-The Gemini models are listed in [`src/lib/ai.ts`](src/lib/ai.ts). The second steps in when the first is busy.
+The Gemini models are listed in [`src/lib/ai.ts`](src/lib/ai.ts). The second steps in when the first is busy. Set `AI_MODELS` if
+your provider uses other names.
 
 ## Privacy
 
 - **PDFs and reports stay in your browser.** Reports are in localStorage and PDFs in IndexedDB. Deleting a report deletes both.
-- **The policy's text is sent to Gemini through the AI provider** as soon as you choose a file. That includes any health conditions
+- **The policy's text is sent to an AI provider** as soon as you choose a file. That includes any health conditions
   printed on it. This app's server passes it on without storing or logging it.
 - **Hiding personal details relies on patterns**, so it can miss some.
+
+## Security
+
+- **A document can't give the AI orders.** Its text is marked as evidence, and it can't fake the tags around it.
+- **The AI can't set the score.** Its answers must fit a fixed list, and its numbers and quotes must be in the policy.
+- **Links, emails and phone numbers are removed** from anything the AI writes.
+- **Files that aren't health policies are refused** before they reach the AI.
+
+Found a hole? [Report it privately](https://github.com/madhav23bansal/aslicover/security/advisories/new).
 
 ## Limits
 
@@ -75,11 +86,11 @@ The Gemini models are listed in [`src/lib/ai.ts`](src/lib/ai.ts). The second ste
 
 ## Host it
 
-Any host that runs Next.js will do. Set `AI_API_KEY` as a secret. There is no database.
+Any host that runs Next.js will do. Set `AI_BASE_URL` and `AI_API_KEY`, with the key as a secret. There is no database.
 
 - A check takes about half a minute, so the host must allow requests that long.
-- Each visitor can start 10 checks an hour. The count is kept in memory, so it is only a light brake. Set a spending limit with
-  AI provider and a rate limit in your host's firewall too.
+- Each visitor can start 10 checks an hour, and the whole site 200. The counts are kept in memory, so they are only a light
+  brake. Set a spending limit with your AI provider and a rate limit in your host's firewall too.
 
 ## Contribute
 

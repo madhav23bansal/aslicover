@@ -71,7 +71,7 @@ describe('asking Gemini', () => {
     await fake(() => ({ text: '{', finish: 'length' }));
     expect(await failure()).toContain('too long');
     vi.stubEnv('AI_API_KEY', '');
-    expect(await failure()).toContain('AI_API_KEY');
+    expect(await failure()).toBe('This site isn’t set up to check policies yet.');
   });
 });
 

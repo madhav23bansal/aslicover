@@ -3,6 +3,14 @@ import { z } from 'zod';
 
 /** The first model does the work. The second steps in when the first is busy or down. */
 export const MODELS = ['gemini-4-hydrogen-medium', 'gemini-helium'] as const;
+/** Set AI_MODELS (comma separated) if your provider uses other names. */
+const models = () => {
+  const own = (process.env.AI_MODELS ?? '').split(',').map((m) => m.trim());
+  return own.some(Boolean) ? own.filter(Boolean) : [...MODELS];
+};
+/** Far more than a full answer needs. Stops a hostile document from running up a bill. */
+const MAX_ANSWER_TOKENS = 32_000;
+const MAX_ANSWER_CHARS = 200_000;
 
 /** An error whose message is safe and useful to show. */
 export class AiError extends Error {}
@@ -19,25 +27,30 @@ type Ask<T extends z.ZodType> = {
 /** Some models wrap their JSON in a code fence or a sentence. */
 const onlyJson = (text: string) => text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
 
-/** Sends one question about the documents to Gemini through the AI provider and returns an answer that matches the schema. */
+/** Sends one question about the documents to the AI provider and returns an answer that matches the schema. */
 export async function ask<T extends z.ZodType>(req: Ask<T>): Promise<z.infer<T>> {
   const apiKey = process.env.AI_API_KEY?.trim();
-  if (!apiKey) throw new AiError('This site has no AI_API_KEY yet, so it can’t check policies.');
+  const baseURL = process.env.AI_BASE_URL?.trim();
+  if (!apiKey || !baseURL) {
+    console.error('Set AI_API_KEY and AI_BASE_URL.');
+    throw new AiError('This site isn’t set up to check policies yet.');
+  }
   const client = new OpenAI({
     apiKey,
-    baseURL: process.env.AI_BASE_URL?.trim() || '',
+    baseURL,
     organization: null,
     project: null,
     timeout: 240_000,
     maxRetries: 0,
   });
-  for (const [n, model] of MODELS.entries()) {
+  const list = models();
+  for (const [n, model] of list.entries()) {
     try {
       return req.schema.parse(JSON.parse(onlyJson(await run(client, model, req))));
     } catch (e) {
-      const last = n === MODELS.length - 1;
+      const last = n === list.length - 1;
       if (last || req.signal?.aborted || !canRetry(e)) throw e;
-      console.warn(`${model} failed (${reason(e)}), trying ${MODELS[n + 1]}`);
+      console.warn(`${model} failed (${reason(e)}), trying ${list[n + 1]}`);
     }
   }
   throw new AiError(BUSY);
@@ -59,6 +72,7 @@ async function run(
     {
       model,
       stream: true,
+      max_tokens: MAX_ANSWER_TOKENS,
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: `<documents>\n${documents}\n</documents>\n\n${task}` },
@@ -73,6 +87,10 @@ async function run(
     const choice = chunk.choices?.[0];
     text += choice?.delta?.content ?? '';
     finish = choice?.finish_reason ?? finish;
+    if (text.length > MAX_ANSWER_CHARS) {
+      stream.controller.abort();
+      throw new AiError('The AI’s answer could not be read. Try again.');
+    }
   }
   if (finish === 'length')
     throw new AiError('This policy is too long to check in one go. Upload fewer files.');
