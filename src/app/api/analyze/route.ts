@@ -39,10 +39,15 @@ export async function POST(req: Request) {
       const send = (o: object) => {
         if (!abort.signal.aborted) ctl.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
       };
+      // Tells the browser at once that the check is under way, and keeps slow connections open.
+      send({});
+      const beat = setInterval(() => send({}), 10_000);
       try {
         send({ found: await extract(input.data.docs, passages, (step) => send({ step }), abort.signal) });
       } catch (e) {
         if (!abort.signal.aborted) send({ error: explainError(e) });
+      } finally {
+        clearInterval(beat);
       }
       if (!abort.signal.aborted) ctl.close();
     },

@@ -12,7 +12,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-type Reply = { status?: number; text?: string; finish?: string };
+type Reply = { status?: number; text?: string; finish?: string; hang?: boolean };
 /** A stand-in for the AI provider. Returns the models it was asked for. */
 async function fake(reply: (model: string) => Reply) {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -32,6 +32,7 @@ async function fake(reply: (model: string) => Reply) {
       res.write(`data: ${JSON.stringify({ id: 'x', choices: [{ index: 0, delta, finish_reason }] })}\n\n`);
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     chunk({ content: r.text }, null);
+    if (r.hang) return;
     chunk({}, r.finish ?? 'stop');
     res.end('data: [DONE]\n\n');
   });
@@ -59,6 +60,18 @@ describe('asking Gemini', () => {
       expect(asked).toEqual([...MODELS]);
       server?.close();
     }
+  });
+  it('moves on when a model goes silent, and gives up politely when both do', async () => {
+    const asked = await fake((m) =>
+      m === MODELS[0] ? { text: '{"li', hang: true } : { text: '{"limit":9}' },
+    );
+    expect(await ask({ ...question, quietMs: 150 })).toEqual({ limit: 9 });
+    expect(asked).toEqual([...MODELS]);
+    server?.closeAllConnections();
+    server?.close();
+    await fake(() => ({ text: '', hang: true }));
+    expect(await ask({ ...question, quietMs: 150 }).then(() => 'worked', explainError)).toContain('busy');
+    server?.closeAllConnections();
   });
   it('explains failures without technical detail or the key', async () => {
     await fake(() => ({ status: 429 }));
