@@ -46,9 +46,38 @@ const neighbours = (id: string) => {
   return [n + 1, n - 1].map((k) => `${id.slice(0, dot)}.${k}`);
 };
 
+export const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}%]+/gu, '');
+
+/** Keeps a quote only when a cited passage really contains it. */
+const realQuote = (quote: string | undefined, passages: string[], byId: Map<string, Passage>) => {
+  if (!quote) return quote;
+  const parts = quote
+    .split(/\.{3}|…/)
+    .map(plain)
+    .filter((p) => p.length > 2);
+  const found = passages.some((id) => {
+    const text = plain(byId.get(id)?.text ?? '');
+    return parts.every((p) => text.includes(p));
+  });
+  return parts.length && found ? quote.slice(0, 600) : '';
+};
+
+/** The AI's own sentences are shown as plain text. Links, emails and phone numbers never belong in them. */
+export const cleanText = (s: string, max = 400) =>
+  s
+    .replace(/[\p{Cc}\p{Cf}]+/gu, ' ')
+    .replace(/\b(?:https?:\/\/|www\.)\S+/gi, '')
+    .replace(/[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,5}/g, '')
+    .replace(/\b[\w-]{1,63}\.(?:com|in|co|net|org|io|app|xyz|info|link|me)\b(?:\/\S*)?/gi, '')
+    .replace(/(?<!\d)(?:(?:\+?91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}|1800[ -]?\d{3}[ -]?\d{3,4})(?!\d)/g, '')
+    .replace(/ {2,}/g, ' ')
+    .trim()
+    .slice(0, max);
+
 /** Keep a value only if its passages exist, its finding is allowed, and its number is really on the page. */
-export function verifyFact(key: FactKey, raw: Fact, byId: Map<string, Passage>): Fact {
-  const passages = [...new Set(raw.passages)].filter((id) => byId.has(id));
+export function verifyFact(key: FactKey, given: Fact, byId: Map<string, Passage>): Fact {
+  const passages = [...new Set(given.passages)].filter((id) => byId.has(id)).slice(0, 8);
+  const raw = { ...given, detail: cleanText(given.detail), quote: realQuote(given.quote, passages, byId) };
   if (raw.finding === 'not_found') return { ...raw, amount: null, passages };
   const unclear = (detail: string): Fact => ({ ...raw, finding: 'unclear', amount: null, detail, passages });
   if (raw.finding === 'unclear') return unclear(raw.detail);
@@ -73,7 +102,18 @@ export function verifyAll(facts: Facts, riders: Rider[], byId: Map<string, Passa
   const outFacts: Facts = {};
   for (const [k, f] of Object.entries(facts) as [FactKey, Fact][]) outFacts[k] = verifyFact(k, f, byId);
   const outRiders = riders
-    .map((r) => ({ ...r, passages: r.passages.filter((id) => byId.has(id)) }))
-    .filter((r) => r.passages.length);
+    .slice(0, 60)
+    .map((r) => {
+      const passages = r.passages.filter((id) => byId.has(id)).slice(0, 8);
+      return {
+        ...r,
+        name: cleanText(r.name, 120),
+        what: cleanText(r.what),
+        catches: r.catches.slice(0, 8).map((c) => cleanText(c)),
+        quote: realQuote(r.quote, passages, byId),
+        passages,
+      };
+    })
+    .filter((r) => r.passages.length && r.name);
   return { facts: outFacts, riders: outRiders };
 }

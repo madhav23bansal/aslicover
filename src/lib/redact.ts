@@ -7,7 +7,7 @@ const NOT_NAMES = new Set(
 );
 const NAME = `([A-Z][A-Za-z.']*(?:[ ]+[A-Z][A-Za-z.']*){0,4})`;
 const LABEL =
-  /\b(?:name of (?:the )?(?:proposer|policy ?holder|insured(?: person)?|nominee|customer)|(?:proposer|policy ?holder|insured(?: person)?|nominee|customer|member)(?:'s|’s)? name|dear|(?:proposer|policy ?holder|nominee)(?=[ ]*[:|]))/gi;
+  /\b(?:name of (?:the )?(?:proposer|policy ?holder|insured(?: person)?|nominee|customer)|(?:proposer|policy ?holder|insured(?: person)?|nominee|customer|member)(?:'s|’s)? name|dear|(?:proposer|policy ?holder|nominee)(?=[ ]{0,8}[:|]))/gi;
 const AFTER_LABEL = new RegExp(
   String.raw`^[ :|\-\n]*(?:(?:Mr|Mrs|Ms|Miss|Master|Dr|Shri|Smt)\b\.?[ ]+)?${NAME}`,
 );
@@ -27,32 +27,36 @@ const cleanName = (raw: string) => {
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const PATTERNS: [string, RegExp, string][] = [
-  ['email', /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '[email]'],
+  ['email', /[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,5}/g, '[email]'],
   ['PAN', /\b[A-Z]{5}\d{4}[A-Z]\b/g, '[PAN]'],
   [
     'ID number',
-    /((?:policy|certificate|proposal|customer|member|client|application|receipt|e-?card|uhid|ckyc|abha|gstin)[ ]*(?:no|number|id|#)?\.?[ ]*[:|#-]*[ \n]*)(?!uin)((?=[A-Z0-9/-]*\d{4})[A-Z0-9][A-Z0-9/-]{6,})/gi,
+    /((?:policy|certificate|proposal|customer|member|client|application|receipt|e-?card|uhid|ckyc|abha|gstin|account|a\/c)[ ]{0,8}(?:no|number|id|#)?\.?[ ]{0,8}[:|#-]{0,4}[ \n]{0,8})(?!uin)((?=[A-Z0-9/-]{0,60}\d{4})[A-Z0-9][A-Z0-9/-]{6,})/gi,
     '$1[ID number]',
   ],
-  ['Aadhaar', /\b[2-9]\d{3}[ -]\d{4}[ -]\d{4}\b/g, '[Aadhaar]'],
+  ['Aadhaar', /(?<!\d)[2-9]\d{3}[ -]?\d{4}[ -]?\d{4}(?!\d)/g, '[Aadhaar]'],
+  ['bank code', /\b[A-Z]{4}0[A-Z0-9]{6}\b/g, '[bank code]'],
   ['phone', /(?<![\d,.])(?:\+?91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?![\d,])/g, '[phone]'],
-  ['address', /((?:address|residing at)[ ]*[:|-]+[ ]*)([^\n|]{6,})/gi, '$1[address]'],
-  ['pin code', /(pin ?(?:code)?[ ]*[:|-]*[ ]*)\d{3} ?\d{3}\b/gi, '$1[pin]'],
+  ['address', /((?:address|residing at)[ ]{0,8}[:|-]{1,4}[ ]{0,8})([^\n|]{6,})/gi, '$1[address]'],
+  ['pin code', /(pin ?(?:code)?[ ]{0,8}[:|-]{0,4}[ ]{0,8})\d{3} ?\d{3}\b/gi, '$1[pin]'],
   [
     'date of birth',
-    /((?:date of birth|d\.?o\.?b\.?)[ ]*[:|-]*[ ]*)\d{1,2}[ /.-][A-Za-z\d]{2,9}[ /.-]\d{2,4}/gi,
+    /((?:date of birth|d\.?o\.?b\.?)[ ]{0,8}[:|-]{0,4}[ ]{0,8})\d{1,2}[ /.-][A-Za-z\d]{2,9}[ /.-]\d{2,4}/gi,
     '$1[date of birth]',
   ],
   ['date of birth', /\b\d{1,2}[/.-](?:\d{1,2}|[A-Za-z]{3})[/.-]19\d{2}\b/g, '[date of birth]'],
 ];
 
-/** Pattern-based masking. It can miss things, and the page says so by promising only what it spots. */
+/** Real policies name a handful of people. The cap keeps a hostile file from tying up the server. */
+const MAX_NAMES = 300;
+
+/** Pattern-based masking. It can miss things. Every repeat has a limit, so no text can make it run for long. */
 export function redact(passages: Passage[]) {
   const counts: Record<string, number> = {};
   const names = new Set<string>();
   const addName = (raw?: string) => {
     const name = raw ? cleanName(raw) : '';
-    if (name.replace(/[^A-Za-z]/g, '').length >= 3) names.add(name);
+    if (name.replace(/[^A-Za-z]/g, '').length >= 3 && names.size < MAX_NAMES) names.add(name);
   };
   for (const { text } of passages) {
     for (const m of text.matchAll(LABEL)) addName(text.slice(m.index + m[0].length).match(AFTER_LABEL)?.[1]);

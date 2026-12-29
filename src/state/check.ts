@@ -98,7 +98,12 @@ export const useCheck = create<Check>()((set, get) => {
         passages,
       }),
     });
-    if (!res.ok || !res.body) throw new Error((await res.json()).error);
+    if (!res.ok || !res.body) {
+      // The host's firewall answers without JSON.
+      const { error } = await res.json().catch(() => ({ error: '' }));
+      const busy = 'You have run many checks. Wait a few minutes, then try again.';
+      throw new Error(error || (res.status === 429 ? busy : 'The check could not start. Try again.'));
+    }
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
     for (;;) {

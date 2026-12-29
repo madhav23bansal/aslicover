@@ -1,8 +1,6 @@
 import type { Fact, Facts, Mark, Rider } from './facts';
 import type { Placed } from './pdf';
-import { numbersIn } from './verify';
-
-const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}%]+/gu, '');
+import { numbersIn, plain } from './verify';
 
 /** The segments of a passage that contain a quote, ignoring spacing, line breaks and punctuation. */
 export function findQuote(quote: string, segments: { text: string }[]): number[] {

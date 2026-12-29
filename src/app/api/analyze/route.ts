@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { explainError } from '@/lib/ai';
 import { extract } from '@/lib/extract';
-import { blocked } from '@/lib/guard';
+import { blocked, notAPolicy, readJson } from '@/lib/guard';
 import { redact } from '@/lib/redact';
 
 export const maxDuration = 300;
@@ -14,9 +14,9 @@ const body = z.object({
     .array(
       z.object({
         id: z.string().regex(/^d\d+p\d+\.\d+$/),
-        doc: z.number().int(),
-        page: z.number().int(),
-        text: z.string().max(20000),
+        doc: z.number().int().min(0).max(4),
+        page: z.number().int().positive(),
+        text: z.string().max(5000),
       }),
     )
     .min(1)
@@ -27,8 +27,10 @@ const body = z.object({
 export async function POST(req: Request) {
   const no = blocked(req);
   if (no) return no;
-  const input = body.safeParse(await req.json().catch(() => null));
+  const input = body.safeParse(await readJson(req));
   if (!input.success) return Response.json({ error: 'Upload your policy again.' }, { status: 400 });
+  const wrong = notAPolicy(input.data.passages);
+  if (wrong) return wrong;
   const { passages } = redact(input.data.passages);
   const enc = new TextEncoder();
   const abort = new AbortController();
