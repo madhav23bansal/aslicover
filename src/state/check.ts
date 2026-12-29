@@ -40,6 +40,11 @@ const START = {
 } satisfies Partial<Check>;
 let abort: AbortController | null = null;
 
+/** The server sends a sign of life every 10 seconds, so a longer silence means the connection has dropped. */
+const SILENT_MS = 25_000;
+class Dropped extends Error {}
+const DROPPED = 'Your internet connection dropped. Check it, then try again.';
+
 /** One upload, from choosing files to a finished report. It is never saved, because it holds the PDFs. */
 export const useCheck = create<Check>()((set, get) => {
   /** Reads the files, hides personal details and sends the text, without stopping in between. */
@@ -79,14 +84,37 @@ export const useCheck = create<Check>()((set, get) => {
     const { read } = get();
     if (!read) return;
     try {
-      const report = await analyze(read, mine.signal);
+      const report = await analyze(read, mine.signal).catch((e) => {
+        if (!(e instanceof Dropped) || mine.signal.aborted) throw e;
+        // Phones lose their connection often. One quiet retry fixes most of it.
+        set({ done: [] });
+        return analyze(read, mine.signal);
+      });
       if (!mine.signal.aborted) set({ report });
     } catch (e) {
       if (!mine.signal.aborted) set({ error: (e as Error).message });
     }
   }
 
-  async function analyze(read: Read, signal: AbortSignal): Promise<string> {
+  async function analyze(read: Read, stopped: AbortSignal): Promise<string> {
+    const silence = new AbortController();
+    let timer = setTimeout(() => silence.abort(), SILENT_MS);
+    const heard = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => silence.abort(), SILENT_MS);
+    };
+    try {
+      return await request(read, AbortSignal.any([stopped, silence.signal]), heard);
+    } catch (e) {
+      // Browsers report a lost connection as a TypeError.
+      if (!stopped.aborted && (silence.signal.aborted || e instanceof TypeError)) throw new Dropped(DROPPED);
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function request(read: Read, signal: AbortSignal, heard: () => void): Promise<string> {
     const { passages } = read;
     const res = await fetch('/api/analyze', {
       method: 'POST',
@@ -108,6 +136,7 @@ export const useCheck = create<Check>()((set, get) => {
     let buffer = '';
     for (;;) {
       const { value, done: end } = await reader.read();
+      heard();
       buffer += value ?? '';
       const lines = buffer.split('\n');
       buffer = lines.pop() ?? '';
@@ -131,7 +160,7 @@ export const useCheck = create<Check>()((set, get) => {
           files.map((_, n) => passwords[n] ?? ''),
         );
       }
-      if (end) throw new Error('The check stopped before it finished. Try again.');
+      if (end) throw new Dropped(DROPPED);
     }
   }
 
