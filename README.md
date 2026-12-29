@@ -69,6 +69,7 @@ your provider uses other names.
 
 ## Security
 
+- **The PDF never leaves your browser.** Only its text is sent. Scripts, links, forms and attachments inside it are never run.
 - **A document can't give the AI orders.** Its text is marked as evidence, and it can't fake the tags around it.
 - **The AI can't set the score.** Its answers must fit a fixed list, and its numbers and quotes must be in the policy.
 - **Links, emails and phone numbers are removed** from anything the AI writes.

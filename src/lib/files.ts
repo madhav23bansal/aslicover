@@ -40,7 +40,9 @@ export function fileUrl(id: string, n: number, file: Blob) {
 
 /** Private windows can refuse storage. The PDFs then last until the tab closes. */
 const memory = new Map<string, Blob[]>();
-export async function putFiles(id: string, files: Blob[], passwords: string[]) {
+export async function putFiles(id: string, chosen: Blob[], passwords: string[]) {
+  // A file can claim to be a web page. Saved as a PDF, a browser will never run it as one.
+  const files = chosen.map((f) => f.slice(0, f.size, 'application/pdf'));
   files.forEach((f, n) => {
     setPassword(fileUrl(id, n, f), passwords[n] ?? '');
   });

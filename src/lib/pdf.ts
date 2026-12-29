@@ -19,6 +19,27 @@ export type Placed = Passage & { segments: { text: string; box: Box }[] };
 
 type Item = { str: string; x: number; y: number; w: number; h: number };
 const MAX_PASSAGE = 420;
+/** About 300 pages of dense wording, the most the check accepts. */
+const MAX_TEXT = 1_200_000;
+const PAGE_SECONDS = 20;
+
+/** A damaged or hostile page can keep the reader busy for ever. */
+const inTime = <T>(work: Promise<T>) => {
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, no) => {
+    timer = setTimeout(
+      () =>
+        no(
+          new ReadError(
+            'invalid',
+            'This PDF takes too long to read. Download a fresh copy from your insurer.',
+          ),
+        ),
+      PAGE_SECONDS * 1000,
+    );
+  });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+};
 
 /** Rebuild visual lines, so a schedule's table row stays together as "label | value". */
 export function toLines(items: Item[]): Line[] {
@@ -91,15 +112,16 @@ export async function readPdf(open: OpenPdf, data: Uint8Array, doc: number, pass
     const passages: Placed[] = [];
     let chars = 0;
     for (let p = 1; p <= pdf.numPages; p++) {
-      const sheet = await pdf.getPage(p);
+      const sheet = await inTime(pdf.getPage(p));
       const view = sheet.getViewport({ scale: 1 });
-      const content = await sheet.getTextContent();
+      const content = await inTime(sheet.getTextContent());
       const items: Item[] = [];
       for (const it of content.items)
         if ('str' in it)
           items.push({ str: it.str, x: it.transform[4], y: it.transform[5], w: it.width, h: it.height });
       const lines = toLines(items);
       chars += lines.reduce((n, l) => n + l.text.length, 0);
+      if (chars > MAX_TEXT) throw new ReadError('too_big', 'This PDF has too much text to check in one go.');
       passages.push(
         ...toPassages(lines, doc, p, (line, g) => {
           const [ax, ay] = view.convertToViewportPoint(g.x, line.y - line.h * 0.28);
@@ -121,6 +143,7 @@ export async function readPdf(open: OpenPdf, data: Uint8Array, doc: number, pass
       );
     return { pages: pdf.numPages, passages };
   } finally {
-    await pdf.cleanup();
+    // Ends the reader even if a page is still being worked on.
+    await pdf.loadingTask.destroy();
   }
 }

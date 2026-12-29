@@ -26,16 +26,21 @@ async function pdfjs() {
   return lib;
 }
 
+/** No embedded forms, and no single image big enough to exhaust the visitor's memory. */
+const SAFE = { enableXfa: false, maxImageSize: 60_000_000 };
+/** The longest side a drawn page may have. A file can declare a page of any size. */
+const MAX_SIDE = 6000;
+
 /** Opens a chosen file so its text can be read. */
 export const openData = async (data: Uint8Array, password?: string) =>
-  (await pdfjs()).getDocument({ data, password }).promise;
+  (await pdfjs()).getDocument({ ...SAFE, data, password }).promise;
 
 export function openPdf(url: string) {
   const known = opened.get(url);
   if (known) return known;
   const task = (async () => {
     try {
-      return await (await pdfjs()).getDocument({ url, password: passwords.get(url) }).promise;
+      return await (await pdfjs()).getDocument({ ...SAFE, url, password: passwords.get(url) }).promise;
     } catch (e) {
       if ((e as Error).name === 'PasswordException') throw new NeedsPassword(passwords.has(url));
       throw e;
@@ -53,7 +58,11 @@ export function drawPage(pdf: PDFDocumentProxy, page: number, width: number, can
   const done = (async () => {
     const sheet = await pdf.getPage(page);
     if (stopped) return false;
-    const scale = (width / sheet.getViewport({ scale: 1 }).width) * Math.min(2, window.devicePixelRatio || 1);
+    const full = sheet.getViewport({ scale: 1 });
+    const scale = Math.min(
+      (width / full.width) * Math.min(2, window.devicePixelRatio || 1),
+      MAX_SIDE / Math.max(full.width, full.height),
+    );
     const viewport = sheet.getViewport({ scale });
     canvas.width = Math.floor(viewport.width);
     canvas.height = Math.floor(viewport.height);
