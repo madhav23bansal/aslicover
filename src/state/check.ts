@@ -1,0 +1,164 @@
+import { create } from 'zustand';
+import type { Doc, Extraction, Passage } from '@/lib/facts';
+import { allMarks } from '@/lib/marks';
+import { morph } from '@/lib/motion';
+import { type Placed, ReadError, readPdf } from '@/lib/pdf';
+import { openData } from '@/lib/pdf-view';
+import { redact } from '@/lib/redact';
+import { useReports } from './reports';
+
+type Read = { docs: Doc[]; placed: Placed[]; passages: Passage[]; hidden: number };
+type Check = {
+  stage: 'choose' | 'working';
+  files: File[];
+  passwords: Record<number, string>;
+  /** The file that needs a password. */
+  locked: number | null;
+  error: string;
+  /** Filled in once the files are read and personal details are hidden. */
+  read: Read | null;
+  done: string[];
+  /** The finished report. */
+  report: string | null;
+  choose: (list: FileList | null | undefined) => void;
+  unlock: (password: string) => void;
+  retry: () => void;
+  reset: () => void;
+  /** Ends the upload and drops the files and passwords. */
+  forget: () => void;
+};
+
+const START = {
+  stage: 'choose',
+  files: [],
+  passwords: {},
+  locked: null,
+  error: '',
+  read: null,
+  done: [],
+  report: null,
+} satisfies Partial<Check>;
+let abort: AbortController | null = null;
+
+/** One upload, from choosing files to a finished report. It is never saved, because it holds the PDFs. */
+export const useCheck = create<Check>()((set, get) => {
+  /** Reads the files, hides personal details and sends the text, without stopping in between. */
+  async function start() {
+    abort?.abort();
+    const mine = new AbortController();
+    abort = mine;
+    const { files, passwords } = get();
+    set({ error: '', locked: null, read: null, done: [] });
+    const docs: Doc[] = [];
+    const placed: Placed[] = [];
+    for (const [n, file] of files.entries()) {
+      try {
+        const out = await readPdf(openData, new Uint8Array(await file.arrayBuffer()), n, passwords[n]);
+        docs.push({ name: file.name, pages: out.pages });
+        placed.push(...out.passages);
+        if (mine.signal.aborted) return;
+      } catch (e) {
+        if (mine.signal.aborted) return;
+        const code = e instanceof ReadError ? e.code : 'invalid';
+        const which = files.length > 1 ? `${file.name}: ` : '';
+        const why = e instanceof ReadError ? e.message : 'This PDF could not be read.';
+        set({
+          locked: code === 'password' || code === 'wrong_password' ? n : null,
+          error: code === 'password' ? '' : which + why,
+        });
+        return;
+      }
+    }
+    const { passages, counts } = redact(placed.map(({ segments: _, ...p }) => p));
+    const hidden = Object.values(counts).reduce((a, b) => a + b, 0);
+    set({ read: { docs, placed, passages, hidden } });
+    await check(mine);
+  }
+
+  async function check(mine: AbortController) {
+    const { read } = get();
+    if (!read) return;
+    try {
+      const report = await analyze(read, mine.signal);
+      if (!mine.signal.aborted) set({ report });
+    } catch (e) {
+      if (!mine.signal.aborted) set({ error: (e as Error).message });
+    }
+  }
+
+  async function analyze(read: Read, signal: AbortSignal): Promise<string> {
+    const { passages } = read;
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      signal,
+      headers: { 'content-type': 'application/json' },
+      // File names can hold a person's name, so they stay here too.
+      body: JSON.stringify({
+        docs: read.docs.map((d, n) => ({ name: `Document ${n + 1}`, pages: d.pages })),
+        passages,
+      }),
+    });
+    if (!res.ok || !res.body) throw new Error((await res.json()).error);
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = '';
+    for (;;) {
+      const { value, done: end } = await reader.read();
+      buffer += value ?? '';
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+      for (const line of lines) {
+        const msg = JSON.parse(line) as { step?: string; error?: string; found?: Extraction };
+        if (msg.step) set((s) => ({ done: [...s.done, msg.step as string] }));
+        if (msg.error) throw new Error(msg.error);
+        if (!msg.found) continue;
+        const { found } = msg;
+        // Keep only the passages the report quotes.
+        const used = new Set([...Object.values(found.facts), ...found.riders].flatMap((x) => x.passages));
+        const { files, passwords } = get();
+        return useReports.getState().add(
+          {
+            ...found,
+            docs: read.docs,
+            passages: Object.fromEntries(passages.filter((p) => used.has(p.id)).map((p) => [p.id, p])),
+            marks: allMarks(found.facts, found.riders, read.placed),
+          },
+          files,
+          files.map((_, n) => passwords[n] ?? ''),
+        );
+      }
+      if (end) throw new Error('The check stopped before it finished. Try again.');
+    }
+  }
+
+  return {
+    ...START,
+    choose: (list) => {
+      const files = [...(list ?? [])].slice(0, 5);
+      if (!files.length) return;
+      // The transition runs its change a moment later, so only the screen waits for it.
+      set({ ...START, files });
+      morph(() => set({ stage: 'working' }), 'send');
+      start();
+    },
+    unlock: (password) => {
+      const { locked, passwords } = get();
+      if (locked === null) return;
+      set({ passwords: { ...passwords, [locked]: password } });
+      start();
+    },
+    retry: () => {
+      if (!get().read) return void start();
+      set({ error: '', done: [] });
+      abort = new AbortController();
+      check(abort);
+    },
+    reset: () => {
+      abort?.abort();
+      morph(() => set(START));
+    },
+    forget: () => {
+      abort?.abort();
+      set(START);
+    },
+  };
+});
