@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://aslicover.vercel.app"><b>Try it</b></a> &nbsp;|&nbsp;
   <a href="https://aslicover.vercel.app/sample">Sample report</a> &nbsp;|&nbsp;
-  <a href="docs/demo.mp4">30-second video</a>
+  <a href="docs/demo.mp4">Short video</a>
 </p>
 
 <p align="center">
