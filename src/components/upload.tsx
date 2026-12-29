@@ -40,7 +40,8 @@ export function UploadButton({
 /** Shown beside every upload button, because the check starts as soon as files are chosen. */
 export const SendNote = ({ className }: { className?: string }) => (
   <p className={cn('text-center text-sm text-balance', className)}>
-    We hide the names and IDs we spot. The rest, health details too, goes to Google’s Gemini through the AI provider.
+    We don’t sell insurance. We hide the names and IDs we spot. The rest, health details too, goes to Google’s
+    Gemini through the AI provider.
   </p>
 );
 
