@@ -3,14 +3,23 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Report } from '@/lib/facts';
 import { dropFiles, forgetOldReport, oldReports, putFiles } from '@/lib/files';
 
-export type Saved = { id: string; createdAt: number; title: string; report: Report };
+export type Saved = {
+  id: string;
+  createdAt: number;
+  title: string;
+  report: Report;
+  /** Identifies the policy, so uploading it again opens this report. */
+  policy?: string;
+};
 type Reports = {
   /** False until localStorage has been read. */
   ready: boolean;
   reports: Saved[];
   /** Reports the browser had no room for. They last until the tab closes. */
   unsaved: string[];
-  add: (report: Report, files: File[], passwords: string[]) => Promise<string>;
+  add: (report: Report, files: File[], passwords: string[], policy?: string) => Promise<string>;
+  /** Opens the saved report for a policy that was checked before, or returns null. */
+  reuse: (policy: string, files: File[], passwords: string[]) => Promise<string | null>;
   remove: (id: string) => Promise<void>;
 };
 
@@ -21,22 +30,28 @@ const titleOf = ({ profile }: Report) =>
 /** The visitor's reports, saved in their own browser. Nothing here reaches a server. */
 export const useReports = create<Reports>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ready: false,
       reports: [],
       unsaved: [],
-      add: async (report, files, passwords) => {
+      add: async (report, files, passwords, policy) => {
         const id = crypto.randomUUID();
         await putFiles(id, files, passwords);
         try {
           set((s) => ({
-            reports: [{ id, createdAt: Date.now(), title: titleOf(report), report }, ...s.reports],
+            reports: [{ id, createdAt: Date.now(), title: titleOf(report), report, policy }, ...s.reports],
           }));
         } catch {
           // The report is on screen, but localStorage was full or switched off.
           noteUnsaved(id);
         }
         return id;
+      },
+      reuse: async (policy, files, passwords) => {
+        const known = get().reports.find((r) => r.policy === policy);
+        if (!known) return null;
+        await putFiles(known.id, files, passwords);
+        return known.id;
       },
       remove: async (id) => {
         await dropFiles(id);

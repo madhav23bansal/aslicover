@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Doc, Extraction, Passage } from '@/lib/facts';
+import { fingerprint } from '@/lib/fingerprint';
 import { allMarks } from '@/lib/marks';
 import { morph } from '@/lib/motion';
 import { type Placed, ReadError, readPdf } from '@/lib/pdf';
@@ -7,7 +8,7 @@ import { openData } from '@/lib/pdf-view';
 import { redact } from '@/lib/redact';
 import { useReports } from './reports';
 
-type Read = { docs: Doc[]; placed: Placed[]; passages: Passage[]; hidden: number };
+type Read = { docs: Doc[]; placed: Placed[]; passages: Passage[]; hidden: number; policy: string };
 type Check = {
   stage: 'choose' | 'working';
   files: File[];
@@ -76,7 +77,17 @@ export const useCheck = create<Check>()((set, get) => {
     }
     const { passages, counts } = redact(placed.map(({ segments: _, ...p }) => p));
     const hidden = Object.values(counts).reduce((a, b) => a + b, 0);
-    set({ read: { docs, placed, passages, hidden } });
+    const policy = await fingerprint(passages);
+    if (mine.signal.aborted) return;
+    set({ read: { docs, placed, passages, hidden, policy } });
+    // The same policy gives the same report, so there is no need to ask the AI again.
+    const known = await useReports.getState().reuse(
+      policy,
+      files,
+      files.map((_, n) => passwords[n] ?? ''),
+    );
+    if (mine.signal.aborted) return;
+    if (known) return set({ report: known });
     await check(mine);
   }
 
@@ -158,6 +169,7 @@ export const useCheck = create<Check>()((set, get) => {
           },
           files,
           files.map((_, n) => passwords[n] ?? ''),
+          read.policy,
         );
       }
       if (end) throw new Dropped(DROPPED);
