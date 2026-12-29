@@ -1,8 +1,11 @@
 import OpenAI from 'openai';
 import { z } from 'zod';
 
-/** The first model does the work. The second steps in when the first is busy or down. */
-export const MODELS = ['gemini-4-hydrogen-medium', 'gemini-helium'] as const;
+/**
+ * The first model does the work. It starts answering within seconds, so silence soon shows that something is wrong.
+ * The second, from another company, then helps.
+ */
+export const MODELS = ['claude-sonnet-5-6', 'gemini-4-hydrogen-medium'] as const;
 /** Set AI_MODELS (comma separated) if your provider uses other names. */
 const models = () => {
   const own = (process.env.AI_MODELS ?? '').split(',').map((m) => m.trim());
@@ -11,9 +14,10 @@ const models = () => {
 /** Far more than a full answer needs. Stops a hostile document from running up a bill. */
 const MAX_ANSWER_TOKENS = 32_000;
 const MAX_ANSWER_CHARS = 200_000;
-/** Providers sometimes go silent. Move on after this long without a word, and give the last model longer. */
-const QUIET_MS = 45_000;
-const LAST_QUIET_MS = 90_000;
+/** When a model has said nothing for this long, the next one starts too and the first good answer wins. */
+const SLOW_MS = 15_000;
+/** Give up on a model after this long without a word. */
+const DEAD_MS = 90_000;
 class Stalled extends Error {
   name = 'Stalled';
 }
@@ -28,8 +32,9 @@ type Ask<T extends z.ZodType> = {
   task: string;
   schema: T;
   signal?: AbortSignal;
-  /** How long a model may stay silent. Only tests change it. */
-  quietMs?: number;
+  /** Only tests change these. */
+  slowMs?: number;
+  deadMs?: number;
 };
 
 /** Some models wrap their JSON in a code fence or a sentence. */
@@ -51,18 +56,61 @@ export async function ask<T extends z.ZodType>(req: Ask<T>): Promise<z.infer<T>>
     timeout: 200_000,
     maxRetries: 0,
   });
-  const list = models();
-  for (const [n, model] of list.entries()) {
-    const quiet = req.quietMs ?? (n === list.length - 1 ? LAST_QUIET_MS : QUIET_MS);
-    try {
-      return req.schema.parse(JSON.parse(onlyJson(await run(client, model, req, quiet))));
-    } catch (e) {
-      const last = n === list.length - 1;
-      if (last || req.signal?.aborted || !canRetry(e)) throw e;
-      console.warn(`${model} failed (${reason(e)}), trying ${list[n + 1]}`);
-    }
-  }
-  throw new AiError(BUSY);
+  return race(models(), client, req);
+}
+
+/** Asks the models one after another, overlapping when one is slow. The first good answer ends the rest. */
+function race<T extends z.ZodType>(list: string[], client: OpenAI, req: Ask<T>): Promise<z.infer<T>> {
+  const { slowMs = SLOW_MS, deadMs = DEAD_MS } = req;
+  const over = new AbortController();
+  const signal = req.signal ? AbortSignal.any([req.signal, over.signal]) : over.signal;
+  return new Promise<z.infer<T>>((resolve, reject) => {
+    let next = 0;
+    let running = 0;
+    const finish = (end: () => void) => {
+      end();
+      over.abort();
+    };
+    const start = () => {
+      const model = list[next++];
+      const mine = next;
+      const began = Date.now();
+      const secs = () => `${((Date.now() - began) / 1000).toFixed(1)}s`;
+      let first = '';
+      running++;
+      // Only the newest model may call for help, so each one is started once.
+      const help = () => {
+        if (over.signal.aborted || mine !== next || next >= list.length) return;
+        console.warn(`${model} went quiet, also asking ${list[next]}`);
+        start();
+      };
+      let timer = setTimeout(help, slowMs);
+      const heard = () => {
+        first ||= secs();
+        clearTimeout(timer);
+        timer = setTimeout(help, slowMs);
+      };
+      run(client, model, { ...req, signal }, deadMs, heard)
+        .then((text) => req.schema.parse(JSON.parse(onlyJson(text))) as z.infer<T>)
+        .then(
+          (answer) => {
+            if (over.signal.aborted) return;
+            console.info(`${model} answered: first word ${first}, done ${secs()}`);
+            finish(() => resolve(answer));
+          },
+          (e) => {
+            running--;
+            if (over.signal.aborted) return;
+            if (req.signal?.aborted || !canRetry(e)) return finish(() => reject(e));
+            console.warn(`${model} failed (${reason(e)}) after ${secs()}`);
+            if (mine === next && next < list.length) start();
+            else if (!running) finish(() => reject(e));
+          },
+        )
+        .finally(() => clearTimeout(timer));
+    };
+    start();
+  });
 }
 
 /** A bad key fails the same way on every model. Anything else may work on the next one. */
@@ -75,13 +123,15 @@ async function run(
   client: OpenAI,
   model: string,
   { system, documents, task, schema, signal }: Ask<z.ZodType>,
-  quietMs: number,
+  deadMs: number,
+  onWord: () => void,
 ) {
   const stall = new AbortController();
-  let timer = setTimeout(() => stall.abort(), quietMs);
+  let timer = setTimeout(() => stall.abort(), deadMs);
   const heard = () => {
     clearTimeout(timer);
-    timer = setTimeout(() => stall.abort(), quietMs);
+    timer = setTimeout(() => stall.abort(), deadMs);
+    onWord();
   };
   const stop = signal ? AbortSignal.any([signal, stall.signal]) : stall.signal;
   const { $schema: _, ...json } = z.toJSONSchema(schema) as Record<string, unknown>;

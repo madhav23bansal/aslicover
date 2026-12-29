@@ -12,9 +12,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-type Reply = { status?: number; text?: string; finish?: string; hang?: boolean };
+type Reply = { status?: number; text?: string; finish?: string; hang?: boolean; wait?: number };
 /** A stand-in for the AI provider. Returns the models it was asked for. */
 async function fake(reply: (model: string) => Reply) {
+  vi.spyOn(console, 'info').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
   const asked: string[] = [];
@@ -31,6 +32,7 @@ async function fake(reply: (model: string) => Reply) {
     const chunk = (delta: object, finish_reason: string | null) =>
       res.write(`data: ${JSON.stringify({ id: 'x', choices: [{ index: 0, delta, finish_reason }] })}\n\n`);
     res.writeHead(200, { 'content-type': 'text/event-stream' });
+    if (r.wait) await new Promise((go) => setTimeout(go, r.wait));
     chunk({ content: r.text }, null);
     if (r.hang) return;
     chunk({}, r.finish ?? 'stop');
@@ -44,9 +46,9 @@ async function fake(reply: (model: string) => Reply) {
 const question = { system: 's', documents: 'd', task: 't', schema: z.object({ limit: z.number() }) };
 const failure = () => ask(question).then(() => 'worked', explainError);
 
-describe('asking Gemini', () => {
-  it('uses only Gemini models', () => {
-    for (const m of MODELS) expect(m).toMatch(/^gemini-/);
+describe('asking the AI', () => {
+  it('has a backup from a different company', () => {
+    expect(new Set(MODELS.map((m) => m.split('-')[0])).size).toBe(MODELS.length);
   });
   it('reads the answer from the first model', async () => {
     const asked = await fake(() => ({ text: 'Sure:\n```json\n{"limit":5000}\n```' }));
@@ -61,16 +63,26 @@ describe('asking Gemini', () => {
       server?.close();
     }
   });
-  it('moves on when a model goes silent, and gives up politely when both do', async () => {
+  it('asks the backup too when a model goes quiet, and gives up politely when both do', async () => {
     const asked = await fake((m) =>
       m === MODELS[0] ? { text: '{"li', hang: true } : { text: '{"limit":9}' },
     );
-    expect(await ask({ ...question, quietMs: 150 })).toEqual({ limit: 9 });
+    expect(await ask({ ...question, slowMs: 100 })).toEqual({ limit: 9 });
     expect(asked).toEqual([...MODELS]);
     server?.closeAllConnections();
     server?.close();
-    await fake(() => ({ text: '', hang: true }));
-    expect(await ask({ ...question, quietMs: 150 }).then(() => 'worked', explainError)).toContain('busy');
+    const both = await fake(() => ({ text: '', hang: true }));
+    const gaveUp = ask({ ...question, slowMs: 50, deadMs: 200 }).then(() => 'worked', explainError);
+    expect(await gaveUp).toContain('busy');
+    expect(both).toEqual([...MODELS]);
+    server?.closeAllConnections();
+  });
+  it('keeps the first model when it was only slow', async () => {
+    const asked = await fake((m) =>
+      m === MODELS[0] ? { text: '{"limit":1}', wait: 250 } : { hang: true, text: '' },
+    );
+    expect(await ask({ ...question, slowMs: 100 })).toEqual({ limit: 1 });
+    expect(asked).toEqual([...MODELS]);
     server?.closeAllConnections();
   });
   it('explains failures without technical detail or the key', async () => {

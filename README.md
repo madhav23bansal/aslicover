@@ -52,13 +52,15 @@ Open http://127.0.0.1:4330. The sample report works without a key.
 ## How it works
 
 1. **Your browser reads the PDF** and hides the names, ID numbers and contact details it spots.
-2. **Gemini finds each term** and must name the passage that proves it. If the number isn't in that passage, the answer is
+2. **AI finds each term** and must name the passage that proves it. If the number isn't in that passage, the answer is
    thrown out.
 3. **Fixed rules give the score.** They live in [`src/lib/score.ts`](src/lib/score.ts). Key terms and limits were checked
    against IRDAI's rules. Targets, such as ₹25 lakh of cover, and the points for each rule are this project's own judgement.
 
-The Gemini models are listed in [`src/lib/ai.ts`](src/lib/ai.ts). The second steps in when the first is busy. Set `AI_MODELS` if
-your provider uses other names.
+The AI models are listed in [`src/lib/ai.ts`](src/lib/ai.ts). Claude reads the policy, and Gemini joins in when Claude is slow
+or busy. Set `AI_MODELS` to use others.
+
+Uploading the same policy again opens the report already saved in your browser, without asking the AI.
 
 ## Privacy
 

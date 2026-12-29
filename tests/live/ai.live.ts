@@ -47,6 +47,17 @@ const KEY: Partial<Record<FactKey, [string, (number | null)?, string?]>> = {
   health_checkup: ['covered', 3000, 'optional'],
 };
 
+/** Filler that differs on every page, because repeated text is easier to read than a real policy. */
+const WORDS =
+  'hospital claim insured company treatment admission expenses reasonable customary practitioner documents notice cashless network provider procedure diagnosis settlement schedule endorsement grievance reimbursement discharge intimation condition clause unless subject within following'.split(
+    ' ',
+  );
+let seed = 7;
+const pick = () => {
+  seed = (seed * 16807) % 2147483647;
+  return WORDS[seed % WORDS.length];
+};
+const wording = () => Array.from({ length: 18 }, pick).join(' ');
 const sample = () =>
   readPdf(
     getDocumentProxy as unknown as OpenPdf,
@@ -69,7 +80,7 @@ it.concurrent('finds the terms in the fictional policy', { timeout: 240_000 }, a
     id: `d1p${pages + n + 1}.1`,
     doc: 0,
     page: pages + n + 1,
-    text: `Annexure ${n + 1}. ${'The Insured Person shall give notice in writing to the Company at its registered office and shall provide such information as the Company may reasonably require. '.repeat(18)}`,
+    text: Array.from({ length: 22 }, (_, k) => `${n + 1}.${k + 1} ${wording()}.`).join(' '),
   }));
   const started = Date.now();
   const got = await extract(
