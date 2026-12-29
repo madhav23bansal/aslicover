@@ -1,0 +1,52 @@
+{
+  "name": "aslicover",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 4330",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 4330",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "biome check src tests scripts",
+    "format": "biome check --write src tests scripts",
+    "sample": "node scripts/make-sample.mjs",
+    "check-ai": "vitest run --config vitest.live.config.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "next": "^16.5.3",
+    "openai": "^7.82.1",
+    "page-flip": "2.0.7",
+    "pdfjs-dist": "6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "shadcn": "^4.24.1",
+    "tw-animate-css": "^1.5.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "pdf-lib": "^1.17.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "unpdf": "^3.1.1",
+    "vitest": "^5.1.2"
+  },
+  "description": "Upload your Indian health insurance policy and see what it will really pay.",
+  "license": "MIT",
+  "packageManager": "pnpm@8.15.5"
+}
