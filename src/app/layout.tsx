@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Anek_Latin, Mukta } from 'next/font/google';
 import Link from 'next/link';
 import { Logo } from '@/components/art';
+import { PageCounts } from '@/components/page-counts';
 import { Providers } from '@/components/providers';
 import { NAME, REPO, SITE } from '@/lib/site';
 import './globals.css';
@@ -40,6 +41,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <Providers>{children}</Providers>
+        {process.env.VERCEL && <PageCounts />}
       </body>
     </html>
   );
