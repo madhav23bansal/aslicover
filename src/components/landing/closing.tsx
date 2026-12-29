@@ -1,4 +1,4 @@
-import { SendNote, UploadButton } from '@/components/upload';
+import { UploadButton } from '@/components/upload';
 
 export function Closing() {
   return (
@@ -10,7 +10,6 @@ export function Closing() {
         Free. No sign-up. Add the schedule and the full wording.
       </p>
       <UploadButton variant="default" />
-      <SendNote className="mx-auto mt-3 max-w-lg text-base" />
       <p className="mt-[clamp(4rem,9vw,7rem)] border-t border-ink/15 py-5 text-base">
         This is information, not insurance advice.
       </p>

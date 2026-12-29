@@ -37,14 +37,6 @@ export function UploadButton({
   );
 }
 
-/** Shown beside every upload button, because the check starts as soon as files are chosen. */
-export const SendNote = ({ className }: { className?: string }) => (
-  <p className={cn('text-center text-sm text-balance', className)}>
-    We don’t sell insurance. We hide the names and IDs we spot. The rest, health details too, goes to Google’s
-    Gemini through the AI provider.
-  </p>
-);
-
 /** The whole wait on one screen, from the moment files are chosen to the finished report. */
 export function Progress() {
   const { files, read, done, locked, error, report, retry, reset } = useCheck();

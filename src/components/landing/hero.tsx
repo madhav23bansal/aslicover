@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Amount } from '@/components/amount';
 import { PlayButton } from '@/components/play-button';
 import { Switch } from '@/components/ui/switch';
-import { SendNote, UploadButton } from '@/components/upload';
+import { UploadButton } from '@/components/upload';
 import { type ClauseId, DEMO_CLAUSES, DEMO_ROWS, DEMO_TOTAL, demoBill } from '@/lib/demo-bill';
 import { rupees } from '@/lib/format';
 import { useCalm } from '@/lib/use-calm';
@@ -254,7 +254,6 @@ function Tray({ out, quiet }: { out: ReturnType<typeof demoBill>; quiet: boolean
       <p className="sr-only" aria-live={quiet ? 'off' : 'polite'}>
         The policy pays {rupees(out.insurerPays)}. You pay {rupees(out.youPay)}.
       </p>
-      <SendNote className="mt-3 text-muted-foreground" />
     </div>
   );
 }

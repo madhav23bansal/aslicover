@@ -9,7 +9,7 @@ import { Showcase } from './landing/showcase';
 import { Steps } from './landing/steps';
 import { Button } from './ui/button';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from './ui/popover';
-import { Progress, SendNote } from './upload';
+import { Progress } from './upload';
 
 export function Home() {
   const stage = useCheck((s) => s.stage);
@@ -96,7 +96,6 @@ function DropAnywhere() {
     <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-ink/85 p-6">
       <div className="rounded-xl border-2 border-dashed border-white px-10 py-14 text-center font-heading text-3xl font-semibold text-white">
         Drop your policy PDFs
-        <SendNote className="mx-auto mt-4 max-w-md font-sans text-base font-normal text-on-ink" />
       </div>
     </div>
   );
