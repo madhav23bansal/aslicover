@@ -1,0 +1,880 @@
+{
+  "profile": {
+    "insurer": "Neem Tree Health Insurance",
+    "product": "Neem Shield Family, Plan B",
+    "uin": "NTHHLIP24001V012324",
+    "policy_type": "family floater",
+    "start_date": "2026-03-01",
+    "end_date": "2027-02-28",
+    "first_start_date": "2024-03-01",
+    "members_covered": "3",
+    "premium_inr": "21450"
+  },
+  "facts": {
+    "room_rent": {
+      "finding": "rupee_cap",
+      "amount": 8000,
+      "detail": "Plan B covers normal room rent up to Rs 8,000 per day; ICU is paid at actuals, and the Room Upgrade add-on was not opted.",
+      "basis": "in_force",
+      "passages": ["d1p2.2", "d1p1.3", "d1p1.18"],
+      "quote": "Plan B: up to Rs 8,000 per day."
+    },
+    "proportionate_deduction": {
+      "finding": "applies",
+      "amount": null,
+      "detail": "Choosing a room above Rs 8,000 per day reduces all associated medical expenses in the same proportion.",
+      "basis": "in_force",
+      "passages": ["d1p2.3"],
+      "quote": "all associated medical expenses shall be reduced in the same proportion"
+    },
+    "disease_sublimits": {
+      "finding": "some",
+      "amount": null,
+      "detail": "Cataract surgery is capped at Rs 40,000 per eye and joint replacement at Rs 2,00,000 per joint.",
+      "basis": "in_force",
+      "passages": ["d1p2.6"],
+      "quote": "Cataract surgery is limited to Rs 40,000 per eye."
+    },
+    "copay": {
+      "finding": "none",
+      "amount": null,
+      "detail": "The schedule shows nil co-payment, and the optional 20% voluntary co-payment was not opted.",
+      "basis": "in_force",
+      "passages": ["d1p1.19", "d1p1.18", "d1p4.4"],
+      "quote": "Zone 2 / Nil"
+    },
+    "deductible": {
+      "finding": "none",
+      "amount": null,
+      "detail": "The schedule shows a nil deductible, so no fixed amount is payable before cover starts.",
+      "basis": "in_force",
+      "passages": ["d1p1.20"],
+      "quote": "Deductible | Nil"
+    },
+    "base_sum_insured": {
+      "finding": "fixed",
+      "amount": 1000000,
+      "detail": "The base sum insured is Rs 10,00,000, shared by the 3 persons covered under the family floater.",
+      "basis": "in_force",
+      "passages": ["d1p1.14", "d1p1.10", "d1p1.11"],
+      "quote": "Base Sum Insured | Rs 10,00,000"
+    },
+    "day_one_extra": {
+      "finding": "not_found",
+      "amount": null,
+      "detail": "The documents do not mention any additional cover on top of the base sum insured from the first day.",
+      "basis": "in_force",
+      "passages": [],
+      "quote": ""
+    },
+    "bonus": {
+      "finding": "only_if_no_claim",
+      "amount": 10,
+      "detail": "The sum insured grows by 10% of the base for each policy year without a claim.",
+      "basis": "in_force",
+      "passages": ["d1p3.2"],
+      "quote": "increases by 10% of the Base Sum Insured for each claim free policy year"
+    },
+    "bonus_limit": {
+      "finding": "capped",
+      "amount": 50,
+      "detail": "The total cumulative bonus cannot exceed 50% of the base sum insured.",
+      "basis": "in_force",
+      "passages": ["d1p3.2"],
+      "quote": "up to a maximum of 50%"
+    },
+    "bonus_accrued": {
+      "finding": "stated",
+      "amount": 200000,
+      "detail": "The schedule shows Rs 2,00,000 of cumulative bonus already earned, in addition to the base sum insured.",
+      "basis": "in_force",
+      "passages": ["d1p1.15"],
+      "quote": "Cumulative Bonus accrued | Rs 2,00,000"
+    },
+    "bonus_after_claim": {
+      "finding": "reduced",
+      "amount": null,
+      "detail": "If a claim is made, the earned bonus goes down by 10%.",
+      "basis": "in_force",
+      "passages": ["d1p3.2"],
+      "quote": "If a claim is made the bonus reduces by 10%."
+    },
+    "restoration": {
+      "finding": "one_refill_many_claims",
+      "amount": 100,
+      "detail": "Despite the name Unlimited Reload, the base is reloaded only once a year, usable across several claims until exhausted.",
+      "basis": "in_force",
+      "passages": ["d1p3.3"],
+      "quote": "An amount equal to 100% of the Base Sum Insured is reloaded once in a policy year."
+    },
+    "restoration_same_person": {
+      "finding": "allowed",
+      "amount": null,
+      "detail": "Any insured person may use the reload, but not for an illness already paid for in the same policy year.",
+      "basis": "in_force",
+      "passages": ["d1p3.4"],
+      "quote": "It may be used by any Insured Person."
+    },
+    "restoration_same_illness": {
+      "finding": "not_allowed",
+      "amount": null,
+      "detail": "The reload cannot pay for the same illness for which a claim was already paid in the policy year.",
+      "basis": "in_force",
+      "passages": ["d1p3.4"],
+      "quote": "not available for the same illness for which a claim has already been paid in the policy year"
+    },
+    "restoration_trigger": {
+      "finding": "must_be_fully_used",
+      "amount": null,
+      "detail": "The reload becomes available only after both the base sum insured and the cumulative bonus are completely exhausted.",
+      "basis": "in_force",
+      "passages": ["d1p3.4"],
+      "quote": "Reload is available only after the Base Sum Insured and Cumulative Bonus are completely exhausted."
+    },
+    "restoration_gap": {
+      "finding": "not_found",
+      "amount": null,
+      "detail": "The documents do not mention any minimum number of days between hospital stays before the reload can be used.",
+      "basis": "in_force",
+      "passages": [],
+      "quote": ""
+    },
+    "restoration_first_claim": {
+      "finding": "from_second_claim",
+      "amount": null,
+      "detail": "The reload cannot be used for the first claim, even if that claim exceeds the available cover.",
+      "basis": "in_force",
+      "passages": ["d1p3.4"],
+      "quote": "It is not available for the first claim."
+    },
+    "consumables": {
+      "finding": "covered",
+      "amount": null,
+      "detail": "Paid only when the claim itself is admissible, under the Consumables Cover shown as opted on the schedule.",
+      "basis": "in_force",
+      "passages": ["d1p1.18", "d1p4.3"],
+      "quote": "Optional covers opted | Consumables Cover"
+    },
+    "icu_limit": {
+      "finding": "no_limit",
+      "amount": null,
+      "detail": "ICU charges are paid at actuals, with no daily rupee limit stated.",
+      "basis": "in_force",
+      "passages": ["d1p2.2"],
+      "quote": "ICU charges are paid at actuals"
+    },
+    "modern_treatments": {
+      "finding": "not_found",
+      "amount": null,
+      "detail": "The documents do not mention robotic surgery, immunotherapy or similar modern treatments.",
+      "basis": "in_force",
+      "passages": [],
+      "quote": ""
+    },
+    "mental_illness": {
+      "finding": "not_found",
+      "amount": null,
+      "detail": "The documents do not mention hospital treatment for mental illness.",
+      "basis": "in_force",
+      "passages": [],
+      "quote": ""
+    },
+    "pre_hospital": {
+      "finding": "covered",
+      "amount": 60,
+      "detail": "Medical expenses are covered for 60 days before hospitalisation.",
+      "basis": "in_force",
+      "passages": ["d1p2.4"],
+      "quote": "Pre-hospitalisation medical expenses are covered for 60 days"
+    },
+    "post_hospital": {
+      "finding": "covered",
+      "amount": 90,
+      "detail": "Medical expenses are covered for 90 days after hospitalisation.",
+      "basis": "in_force",
+      "passages": ["d1p2.4"],
+      "quote": "post-hospitalisation expenses for 90 days"
+    },
+    "day_care": {
+      "finding": "all_covered",
+      "amount": null,
+      "detail": "All day care procedures needing less than 24 hours in hospital are covered, though cataract surgery is limited to Rs 40,000 per eye.",
+      "basis": "in_force",
+      "passages": ["d1p2.5", "d1p2.6"],
+      "quote": "All day care procedures requiring less than 24 hours of hospitalisation are covered."
+    },
+    "short_stay": {
+      "finding": "no_extra_condition",
+      "amount": null,
+      "detail": "The day care clause covers stays under 24 hours and states no minimum number of hours.",
+      "basis": "in_force",
+      "passages": ["d1p2.5"],
+      "quote": "All day care procedures requiring less than 24 hours of hospitalisation are covered."
+    },
+    "home_hospitalisation": {
+      "finding": "covered",
+      "amount": null,
+      "detail": "The treating doctor must advise it in writing and it must continue for at least three consecutive days.",
+      "basis": "in_force",
+      "passages": ["d1p2.7"],
+      "quote": "Domiciliary hospitalisation is covered if advised in writing by the treating doctor"
+    },
+    "road_ambulance": {
+      "finding": "covered",
+      "amount": 2000,
+      "detail": "Road ambulance is paid up to Rs 2,000 for each hospitalisation.",
+      "basis": "in_force",
+      "passages": ["d1p2.8"],
+      "quote": "Road ambulance is covered up to Rs 2,000 per hospitalisation."
+    },
+    "air_ambulance": {
+      "finding": "not_covered",
+      "amount": null,
+      "detail": "The wording says air ambulance is not covered.",
+      "basis": "in_force",
+      "passages": ["d1p2.8"],
+      "quote": "Air ambulance is not covered."
+    },
+    "health_checkup": {
+      "finding": "covered",
+      "amount": 3000,
+      "detail": "Offered only as an optional cover from the second policy year, and the schedule does not show it as opted.",
+      "basis": "optional",
+      "passages": ["d1p4.7", "d1p4.2", "d1p1.18"],
+      "quote": "Annual Health Check-up up to Rs 3,000 per year from the second policy year."
+    },
+    "daily_cash": {
+      "finding": "not_found",
+      "amount": null,
+      "detail": "The documents do not mention a daily cash benefit.",
+      "basis": "in_force",
+      "passages": [],
+      "quote": ""
+    },
+    "organ_donor": {
+      "finding": "covered",
+      "amount": null,
+      "detail": "Expenses for harvesting the organ are covered up to the Sum Insured, but donor screening is excluded.",
+      "basis": "in_force",
+      "passages": ["d1p2.9"],
+      "quote": "Organ donor expenses for harvesting the organ are covered up to the Sum Insured."
+    },
+    "ayush": {
+      "finding": "covered",
+      "amount": null,
+      "detail": "Only inpatient treatment in a government recognised AYUSH hospital is covered.",
+      "basis": "in_force",
+      "passages": ["d1p2.10"],
+      "quote": "AYUSH inpatient treatment is covered in a government recognised AYUSH hospital."
+    },
+    "initial_wait": {
+      "finding": "applies",
+      "amount": 30,
+      "detail": "Illness is excluded for 30 days from the first policy commencement date, except accident claims; the schedule shows first inception on 01/03/2024.",
+      "basis": "in_force",
+      "passages": ["d1p3.5", "d1p1.12"],
+      "quote": "Expenses for any illness within 30 days from the first policy commencement date"
+    },
+    "ped_wait": {
+      "finding": "applies",
+      "amount": 36,
+      "detail": "Pre-existing diseases are excluded until 36 months of continuous coverage from first inception on 01/03/2024, and no reduction rider is shown.",
+      "basis": "in_force",
+      "passages": ["d1p3.6", "d1p1.12"],
+      "quote": "Pre-existing diseases are excluded until the expiry of 36 months of continuous coverage"
+    },
+    "specific_wait": {
+      "finding": "applies",
+      "amount": 24,
+      "detail": "Hernia, cataract, kidney stones, joint replacement and similar are excluded until 24 months of continuous coverage; first inception was 01/03/2024.",
+      "basis": "in_force",
+      "passages": ["d1p3.7", "d1p1.12"],
+      "quote": "expiry of 24 months of continuous coverage"
+    },
+    "declared_conditions": {
+      "finding": "some",
+      "amount": null,
+      "detail": "Hypertension",
+      "basis": "in_force",
+      "passages": ["d1p1.17"],
+      "quote": "Pre-existing disease declared | Hypertension"
+    },
+    "mid_year_member": {
+      "finding": "not_found",
+      "amount": null,
+      "detail": "The documents do not say whether a new spouse or baby can be added during the policy year.",
+      "basis": "in_force",
+      "passages": [],
+      "quote": ""
+    }
+  },
+  "riders": [
+    {
+      "name": "Consumables Cover",
+      "kind": "consumables",
+      "status": "bought",
+      "what": "Pays for normally non-payable items such as gloves, syringes, PPE kits and masks.",
+      "catches": ["Paid only when the claim itself is admissible."],
+      "passages": ["d1p1.18", "d1p4.3"],
+      "quote": "Optional covers opted | Consumables Cover"
+    },
+    {
+      "name": "Voluntary Co-payment",
+      "kind": "voluntary_copay",
+      "status": "available",
+      "what": "Gives a 15% premium discount if you agree to pay 20% of every admissible claim yourself.",
+      "catches": ["You bear 20% of every admissible claim."],
+      "passages": ["d1p4.4", "d1p1.19"],
+      "quote": "The Insured bears 20% of every admissible claim"
+    },
+    {
+      "name": "Room Upgrade",
+      "kind": "no_room_limit",
+      "status": "available",
+      "what": "Removes the room rent limit, which is Rs 8,000 per day under Plan B.",
+      "catches": ["Applies only if shown on the Policy Schedule as opted."],
+      "passages": ["d1p4.5", "d1p4.2", "d1p2.2"],
+      "quote": "Removes the room rent limit under clause 1."
+    },
+    {
+      "name": "OPD Cover",
+      "kind": "opd",
+      "status": "available",
+      "what": "Pays for doctor consultations up to Rs 5,000 per year.",
+      "catches": [
+        "Network clinics only.",
+        "Requires prior approval in the app.",
+        "Excludes the first 90 days.",
+        "Applies only if shown on the Policy Schedule as opted."
+      ],
+      "passages": ["d1p4.6", "d1p4.2"],
+      "quote": "Doctor consultations up to Rs 5,000 per year at network clinics only."
+    },
+    {
+      "name": "Annual Health Check-up",
+      "kind": "health_checkup",
+      "status": "available",
+      "what": "Pays for a yearly health check-up up to Rs 3,000.",
+      "catches": [
+        "Available only from the second policy year.",
+        "Applies only if shown on the Policy Schedule as opted."
+      ],
+      "passages": ["d1p4.7", "d1p4.2"],
+      "quote": "Annual Health Check-up up to Rs 3,000 per year from the second policy year."
+    }
+  ],
+  "docs": [
+    {
+      "name": "sample-policy.pdf",
+      "pages": 4
+    }
+  ],
+  "passages": {
+    "d1p1.3": {
+      "id": "d1p1.3",
+      "doc": 0,
+      "page": 1,
+      "text": "Product | Neem Shield Family, Plan B"
+    },
+    "d1p1.10": {
+      "id": "d1p1.10",
+      "doc": 0,
+      "page": 1,
+      "text": "Policy Type | Family Floater"
+    },
+    "d1p1.11": {
+      "id": "d1p1.11",
+      "doc": 0,
+      "page": 1,
+      "text": "Persons covered | 3"
+    },
+    "d1p1.12": {
+      "id": "d1p1.12",
+      "doc": 0,
+      "page": 1,
+      "text": "First Inception Date | 01/03/2024"
+    },
+    "d1p1.14": {
+      "id": "d1p1.14",
+      "doc": 0,
+      "page": 1,
+      "text": "Base Sum Insured | Rs 10,00,000"
+    },
+    "d1p1.15": {
+      "id": "d1p1.15",
+      "doc": 0,
+      "page": 1,
+      "text": "Cumulative Bonus accrued | Rs 2,00,000"
+    },
+    "d1p1.17": {
+      "id": "d1p1.17",
+      "doc": 0,
+      "page": 1,
+      "text": "Pre-existing disease declared | Hypertension"
+    },
+    "d1p1.18": {
+      "id": "d1p1.18",
+      "doc": 0,
+      "page": 1,
+      "text": "Optional covers opted | Consumables Cover"
+    },
+    "d1p1.19": {
+      "id": "d1p1.19",
+      "doc": 0,
+      "page": 1,
+      "text": "Zone / Co-payment | Zone 2 / Nil"
+    },
+    "d1p1.20": {
+      "id": "d1p1.20",
+      "doc": 0,
+      "page": 1,
+      "text": "Deductible | Nil"
+    },
+    "d1p2.2": {
+      "id": "d1p2.2",
+      "doc": 0,
+      "page": 2,
+      "text": "Policy wording: what is covered\n1. Room Rent. Plan A: actuals. Plan B: up to Rs 8,000 per day. Plan C: single private room. ICU charges are\npaid at actuals."
+    },
+    "d1p2.3": {
+      "id": "d1p2.3",
+      "doc": 0,
+      "page": 2,
+      "text": "2. Proportionate deduction. If the Insured Person is admitted in a room above the eligible room rent, all\nassociated medical expenses shall be reduced in the same proportion."
+    },
+    "d1p2.4": {
+      "id": "d1p2.4",
+      "doc": 0,
+      "page": 2,
+      "text": "3. Pre-hospitalisation medical expenses are covered for 60 days and post-hospitalisation expenses for 90 days."
+    },
+    "d1p2.5": {
+      "id": "d1p2.5",
+      "doc": 0,
+      "page": 2,
+      "text": "4. Day Care Treatment. All day care procedures requiring less than 24 hours of hospitalisation are covered."
+    },
+    "d1p2.6": {
+      "id": "d1p2.6",
+      "doc": 0,
+      "page": 2,
+      "text": "5. Sub-limits. Cataract surgery is limited to Rs 40,000 per eye. Joint replacement is limited to Rs 2,00,000 per\njoint."
+    },
+    "d1p2.7": {
+      "id": "d1p2.7",
+      "doc": 0,
+      "page": 2,
+      "text": "6. Domiciliary hospitalisation is covered if advised in writing by the treating doctor and continues for at least\nthree consecutive days."
+    },
+    "d1p2.8": {
+      "id": "d1p2.8",
+      "doc": 0,
+      "page": 2,
+      "text": "7. Road ambulance is covered up to Rs 2,000 per hospitalisation. Air ambulance is not covered."
+    },
+    "d1p2.9": {
+      "id": "d1p2.9",
+      "doc": 0,
+      "page": 2,
+      "text": "8. Organ donor expenses for harvesting the organ are covered up to the Sum Insured. Donor screening is\nexcluded."
+    },
+    "d1p2.10": {
+      "id": "d1p2.10",
+      "doc": 0,
+      "page": 2,
+      "text": "9. AYUSH inpatient treatment is covered in a government recognised AYUSH hospital."
+    },
+    "d1p3.2": {
+      "id": "d1p3.2",
+      "doc": 0,
+      "page": 3,
+      "text": "Policy wording: bonus, refill and waiting periods\n10. Cumulative Bonus. The Sum Insured increases by 10% of the Base Sum Insured for each claim free policy\nyear, up to a maximum of 50%. If a claim is made the bonus reduces by 10%."
+    },
+    "d1p3.3": {
+      "id": "d1p3.3",
+      "doc": 0,
+      "page": 3,
+      "text": "11. Unlimited Reload. An amount equal to 100% of the Base Sum Insured is reloaded once in a policy year. The\nreloaded amount may be used for any number of claims in the year until it is exhausted."
+    },
+    "d1p3.4": {
+      "id": "d1p3.4",
+      "doc": 0,
+      "page": 3,
+      "text": "12. Reload is available only after the Base Sum Insured and Cumulative Bonus are completely exhausted. It is\nnot available for the same illness for which a claim has already been paid in the policy year. It may be used by\nany Insured Person. It is not available for the first claim."
+    },
+    "d1p3.5": {
+      "id": "d1p3.5",
+      "doc": 0,
+      "page": 3,
+      "text": "13. Initial waiting period. Expenses for any illness within 30 days from the first policy commencement date are\nexcluded, except claims due to an accident."
+    },
+    "d1p3.6": {
+      "id": "d1p3.6",
+      "doc": 0,
+      "page": 3,
+      "text": "14. Pre-existing diseases are excluded until the expiry of 36 months of continuous coverage after the date of\ninception of the first policy."
+    },
+    "d1p3.7": {
+      "id": "d1p3.7",
+      "doc": 0,
+      "page": 3,
+      "text": "15. Specified diseases such as hernia, cataract, kidney stones and joint replacement are excluded until the\nexpiry of 24 months of continuous coverage."
+    },
+    "d1p4.2": {
+      "id": "d1p4.2",
+      "doc": 0,
+      "page": 4,
+      "text": "Policy wording: optional covers\nOptional covers apply only if shown on the Policy Schedule as opted."
+    },
+    "d1p4.3": {
+      "id": "d1p4.3",
+      "doc": 0,
+      "page": 4,
+      "text": "O1. Consumables Cover. Non-payable items such as gloves, syringes, PPE kits and masks are paid when a\nclaim is admissible."
+    },
+    "d1p4.4": {
+      "id": "d1p4.4",
+      "doc": 0,
+      "page": 4,
+      "text": "O2. Voluntary Co-payment. The Insured bears 20% of every admissible claim in return for a 15% premium\ndiscount."
+    },
+    "d1p4.5": {
+      "id": "d1p4.5",
+      "doc": 0,
+      "page": 4,
+      "text": "O3. Room Upgrade. Removes the room rent limit under clause 1."
+    },
+    "d1p4.6": {
+      "id": "d1p4.6",
+      "doc": 0,
+      "page": 4,
+      "text": "O4. OPD Cover. Doctor consultations up to Rs 5,000 per year at network clinics only. Requires prior approval in\nthe app and excludes the first 90 days."
+    },
+    "d1p4.7": {
+      "id": "d1p4.7",
+      "doc": 0,
+      "page": 4,
+      "text": "O5. Annual Health Check-up up to Rs 3,000 per year from the second policy year."
+    }
+  },
+  "marks": {
+    "room_rent": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.1126, 0.8062, 0.0143]]
+      },
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [
+          [0.0807, 0.1352, 0.0579, 0.0143],
+          [0.4538, 0.1352, 0.2204, 0.0143],
+          [0.0807, 0.4736, 0.1635, 0.0143],
+          [0.4538, 0.4736, 0.1625, 0.0143]
+        ]
+      }
+    ],
+    "proportionate_deduction": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.1648, 0.7613, 0.0143], [0.0807, 0.1815, 0.5241, 0.0143]]
+      }
+    ],
+    "disease_sublimits": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.2884, 0.8117, 0.0143]]
+      }
+    ],
+    "copay": [
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.4538, 0.4962, 0.0897, 0.0143]]
+      },
+      {
+        "doc": 0,
+        "page": 4,
+        "boxes": [[0.0807, 0.2005, 0.7883, 0.0143], [0.0807, 0.2171, 0.0673, 0.0143]]
+      }
+    ],
+    "deductible": [
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.0807, 0.5188, 0.0794, 0.0143], [0.4538, 0.5188, 0.0215, 0.0143]]
+      }
+    ],
+    "base_sum_insured": [
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.0807, 0.3834, 0.1383, 0.0143], [0.4538, 0.3834, 0.1009, 0.0143]]
+      }
+    ],
+    "day_one_extra": [],
+    "bonus": [
+      {
+        "doc": 0,
+        "page": 3,
+        "boxes": [[0.0807, 0.1126, 0.8202, 0.0143], [0.0807, 0.1292, 0.5764, 0.0143]]
+      }
+    ],
+    "bonus_limit": [
+      {
+        "doc": 0,
+        "page": 3,
+        "boxes": [[0.0807, 0.1292, 0.5764, 0.0143]]
+      }
+    ],
+    "bonus_accrued": [
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.0807, 0.4059, 0.2008, 0.0143], [0.4538, 0.4059, 0.0916, 0.0143]]
+      }
+    ],
+    "bonus_after_claim": [
+      {
+        "doc": 0,
+        "page": 3,
+        "boxes": [[0.0807, 0.1292, 0.5764, 0.0143]]
+      }
+    ],
+    "restoration": [
+      {
+        "doc": 0,
+        "page": 3,
+        "boxes": [[0.0807, 0.1648, 0.8314, 0.0143]]
+      }
+    ],
+    "restoration_same_person": [
+      {
+        "doc": 0,
+        "page": 3,
+        "boxes": [[0.0807, 0.2337, 0.8164, 0.0143], [0.0807, 0.2504, 0.4129, 0.0143]]
+      }
+    ],
+    "restoration_same_illness": [
+      {
+        "doc": 0,
+        "page": 3,
+        "boxes": [[0.0807, 0.2337, 0.8164, 0.0143]]
+      }
+    ],
+    "restoration_trigger": [
+      {
+        "doc": 0,
+        "page": 3,
+        "boxes": [[0.0807, 0.2171, 0.8192, 0.0143]]
+      }
+    ],
+    "restoration_gap": [],
+    "restoration_first_claim": [
+      {
+        "doc": 0,
+        "page": 3,
+        "boxes": [[0.0807, 0.2504, 0.4129, 0.0143]]
+      }
+    ],
+    "consumables": [
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.0807, 0.4736, 0.1635, 0.0143], [0.4538, 0.4736, 0.1625, 0.0143]]
+      },
+      {
+        "doc": 0,
+        "page": 4,
+        "boxes": [[0.0807, 0.1482, 0.8042, 0.0143], [0.0807, 0.1648, 0.1447, 0.0143]]
+      }
+    ],
+    "icu_limit": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.1126, 0.8062, 0.0143], [0.0807, 0.1292, 0.113, 0.0143]]
+      }
+    ],
+    "modern_treatments": [],
+    "mental_illness": [],
+    "pre_hospital": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.2171, 0.8276, 0.0143]]
+      }
+    ],
+    "post_hospital": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.2171, 0.8276, 0.0143]]
+      }
+    ],
+    "day_care": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.2527, 0.7968, 0.0143]]
+      }
+    ],
+    "short_stay": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.2527, 0.7968, 0.0143]]
+      }
+    ],
+    "home_hospitalisation": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.3406, 0.7949, 0.0143]]
+      }
+    ],
+    "road_ambulance": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.3929, 0.7118, 0.0143]]
+      }
+    ],
+    "air_ambulance": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.3929, 0.7118, 0.0143]]
+      }
+    ],
+    "health_checkup": [
+      {
+        "doc": 0,
+        "page": 4,
+        "boxes": [[0.0807, 0.3406, 0.6091, 0.0143]]
+      },
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.0807, 0.4736, 0.1635, 0.0143], [0.4538, 0.4736, 0.1625, 0.0143]]
+      }
+    ],
+    "daily_cash": [],
+    "organ_donor": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.4285, 0.7847, 0.0143]]
+      }
+    ],
+    "ayush": [
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [[0.0807, 0.4808, 0.6436, 0.0143]]
+      }
+    ],
+    "initial_wait": [
+      {
+        "doc": 0,
+        "page": 3,
+        "boxes": [[0.0807, 0.286, 0.8136, 0.0143]]
+      },
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.0807, 0.3382, 0.1457, 0.0143], [0.4538, 0.3382, 0.0841, 0.0143]]
+      }
+    ],
+    "ped_wait": [
+      {
+        "doc": 0,
+        "page": 3,
+        "boxes": [[0.0807, 0.3382, 0.8043, 0.0143]]
+      },
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.0807, 0.3382, 0.1457, 0.0143], [0.4538, 0.3382, 0.0841, 0.0143]]
+      }
+    ],
+    "specific_wait": [
+      {
+        "doc": 0,
+        "page": 3,
+        "boxes": [[0.0807, 0.4071, 0.3298, 0.0143]]
+      },
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.0807, 0.3382, 0.1457, 0.0143], [0.4538, 0.3382, 0.0841, 0.0143]]
+      }
+    ],
+    "declared_conditions": [
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.0807, 0.4511, 0.2204, 0.0143], [0.4538, 0.4511, 0.1074, 0.0143]]
+      }
+    ],
+    "mid_year_member": [],
+    "addon-0": [
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.0807, 0.4736, 0.1635, 0.0143], [0.4538, 0.4736, 0.1625, 0.0143]]
+      },
+      {
+        "doc": 0,
+        "page": 4,
+        "boxes": [[0.0807, 0.1482, 0.8042, 0.0143], [0.0807, 0.1648, 0.1447, 0.0143]]
+      }
+    ],
+    "addon-1": [
+      {
+        "doc": 0,
+        "page": 4,
+        "boxes": [[0.0807, 0.2005, 0.7883, 0.0143]]
+      },
+      {
+        "doc": 0,
+        "page": 1,
+        "boxes": [[0.0807, 0.4962, 0.1438, 0.0143], [0.4538, 0.4962, 0.0897, 0.0143]]
+      }
+    ],
+    "addon-2": [
+      {
+        "doc": 0,
+        "page": 4,
+        "boxes": [[0.0807, 0.2527, 0.4848, 0.0143]]
+      },
+      {
+        "doc": 0,
+        "page": 2,
+        "boxes": [
+          [0.0807, 0.0704, 0.4095, 0.0228],
+          [0.0807, 0.1126, 0.8062, 0.0143],
+          [0.0807, 0.1292, 0.113, 0.0143]
+        ]
+      }
+    ],
+    "addon-3": [
+      {
+        "doc": 0,
+        "page": 4,
+        "boxes": [[0.0807, 0.2884, 0.8294, 0.0143]]
+      }
+    ],
+    "addon-4": [
+      {
+        "doc": 0,
+        "page": 4,
+        "boxes": [[0.0807, 0.3406, 0.6091, 0.0143]]
+      }
+    ]
+  },
+  "sample": true
+}
