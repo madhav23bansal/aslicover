@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./report.css";
+
+/* The site has one light look. Without this, the components turn dark with the visitor's computer. */
+@custom-variant dark (&:is(.dark *));
+
+/* A policy page, a blue pen and three highlighters: green is good, yellow is partly, pink is a problem. */
+:root {
+  --desk: #f4f6fb;
+  --paper: #fff;
+  --ink: #1d2545;
+  --soft: #5a6385;
+  --pen: #2b48d4;
+  --rule: #dfe5f2;
+  --yellow: #ffd83d;
+  --hl-pass: #c3f0d1;
+  --hl-partial: #ffeb8f;
+  --hl-fail: #ffcad4;
+  --hl-unknown: #dde5fb;
+  --good: #0b7040;
+  --mid: #7a5200;
+  --bad: #bb1c3a;
+  --on-ink: #c9d3fb;
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  --background: var(--desk);
+  --foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: #fff;
+  --secondary: var(--hl-unknown);
+  --secondary-foreground: var(--ink);
+  --muted: #e9edf7;
+  --muted-foreground: var(--soft);
+  --destructive: var(--bad);
+  --border: var(--rule);
+  --input: #8b94b3;
+  --ring: var(--pen);
+  --radius: 0.625rem;
+}
+@theme inline {
+  --font-sans: var(--font-body), sans-serif;
+  --font-heading: var(--font-display), sans-serif;
+  --color-desk: var(--desk);
+  --color-ink: var(--ink);
+  --color-pen: var(--pen);
+  --color-on-ink: var(--on-ink);
+  --color-marker: var(--yellow);
+  --color-pass: var(--hl-pass);
+  --color-partly: var(--hl-partial);
+  --color-fail: var(--hl-fail);
+  --color-unsure: var(--hl-unknown);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    interpolate-size: allow-keywords;
+  }
+  body {
+    @apply flex min-h-dvh flex-col bg-background font-sans text-[1.0625rem] leading-[1.55] text-foreground;
+  }
+  main {
+    flex: 1;
+    width: min(1160px, 100% - 2.5rem);
+    margin-inline: auto;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading leading-[1.1] text-balance;
+  }
+  a {
+    @apply text-pen underline underline-offset-3;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
