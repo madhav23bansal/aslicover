@@ -1,5 +1,5 @@
 'use client';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Count } from '@/components/amount';
 import { PolicyPage } from '@/components/policy-page';
 import { ScoreLine } from '@/components/score-line';
@@ -124,6 +124,15 @@ const PANELS = [
 /** Four panels side by side. The open one is wide and the rest wait as tall labels. */
 export function Showcase() {
   const [open, setOpen] = useState('proof');
+  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(wait.current), []);
+  /** Resting the mouse on a panel opens it. Passing over one on the way elsewhere doesn't. */
+  function hover(e: React.PointerEvent, id: string) {
+    clearTimeout(wait.current);
+    // Below this width the panels are stacked, and opening one would move the page.
+    if (e.pointerType === 'mouse' && matchMedia('(min-width: 1024px)').matches)
+      wait.current = setTimeout(() => setOpen(id), 110);
+  }
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-[clamp(4rem,9vw,7rem)]">
       <h2 className="mb-8 text-center text-[clamp(1.9rem,4vw,3rem)] font-semibold">What you get</h2>
@@ -138,6 +147,8 @@ export function Showcase() {
             <AccordionItem
               key={p.id}
               value={p.id}
+              onPointerEnter={(e) => hover(e, p.id)}
+              onPointerLeave={() => clearTimeout(wait.current)}
               className={cn(
                 'relative min-w-0 overflow-hidden rounded-xl transition-[flex-grow] duration-500 ease-(--ease) not-last:border-b-0 lg:basis-20',
                 p.color,
