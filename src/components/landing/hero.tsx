@@ -27,12 +27,16 @@ export function Hero() {
         <span className="inline-block">Hospital ka bill aaya.</span>{' '}
         <span className="inline-block">Policy kitna degi?</span>
       </h1>
-      <p className="mt-4 text-base text-on-ink">Example: a {short(DEMO_START.bill)} bill</p>
 
       <div className="mx-auto mt-[clamp(1.5rem,4.5dvh,2.75rem)] w-full max-w-3xl" aria-hidden="true">
-        <div className="flex items-end justify-between text-left">
-          <Side label="Policy pays" value={out.insurerPays} />
-          <Side label="You pay" value={out.youPay} className="text-right" />
+        <div className="grid grid-cols-2 gap-y-4 md:grid-cols-3">
+          <Side
+            label="Example hospital bill"
+            value={DEMO_START.bill}
+            className="max-md:col-span-2 md:order-2"
+          />
+          <Side label="Policy pays" value={out.insurerPays} className="text-left text-pass md:order-1" />
+          <Side label="You pay" value={out.youPay} className="text-right text-fail md:order-3" />
         </div>
         <div className="mt-3 flex h-14 overflow-hidden rounded-lg bg-pass md:h-16">
           <span className="flex-1" />
