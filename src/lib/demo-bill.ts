@@ -5,9 +5,8 @@ import { rupees } from './format';
 export type DemoInput = { cover: number; bill: number; room: number };
 export const DEMO_START: DemoInput = { cover: 800000, bill: 500000, room: 12000 };
 const LAKH = 100000;
-/** The amounts each slider stops at: close together where most policies and bills are. */
-export const COVERS = [2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50, 75, 100].map((n) => n * LAKH);
-export const BILLS = [1, 1.5, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50].map((n) => n * LAKH);
+/** Where both amount sliders stop: close together where most policies and bills are. One list, so equal amounts line up. */
+export const AMOUNTS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50, 75, 100].map((n) => n * LAKH);
 export const ROOM = { min: 1000, max: 50000, step: 500 };
 const DAYS = 5;
 /** Five days in the room never come to more than a fifth of the bill. */

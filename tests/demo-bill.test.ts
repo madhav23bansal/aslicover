@@ -1,16 +1,16 @@
 import { expect, test } from 'vitest';
-import { BILLS, type ClauseId, COVERS, DEMO_CLAUSES, DEMO_START, demoBill, ROOM } from '../src/lib/demo-bill';
+import { AMOUNTS, type ClauseId, DEMO_CLAUSES, DEMO_START, demoBill, ROOM } from '../src/lib/demo-bill';
 
 const ids = DEMO_CLAUSES.map((c) => c.id);
 const every = Array.from({ length: 2 ** ids.length }, (_, n) => ids.filter((_, i) => n & (1 << i)));
 const rooms = [ROOM.min, 3500, 7500, DEMO_START.room, 19500, ROOM.max];
-const inputs = COVERS.flatMap((cover) =>
-  BILLS.flatMap((bill) => rooms.map((room) => ({ cover, bill, room }))),
+const inputs = AMOUNTS.flatMap((cover) =>
+  AMOUNTS.flatMap((bill) => rooms.map((room) => ({ cover, bill, room }))),
 );
 
 test('the sliders can return to where they started', () => {
-  expect(COVERS).toContain(DEMO_START.cover);
-  expect(BILLS).toContain(DEMO_START.bill);
+  expect(AMOUNTS).toContain(DEMO_START.cover);
+  expect(AMOUNTS).toContain(DEMO_START.bill);
 });
 
 test('the page opens on the example used in the video', () => {

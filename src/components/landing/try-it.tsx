@@ -5,9 +5,8 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import {
   ALL_CLAUSES,
-  BILLS,
+  AMOUNTS,
   type ClauseId,
-  COVERS,
   clauseMeans,
   DEMO_CLAUSES,
   DEMO_START,
@@ -39,8 +38,13 @@ export function TryIt() {
       <div className="grid overflow-hidden rounded-xl bg-white shadow-lg md:grid-cols-2">
         <div className="p-5 sm:p-8">
           <div className="grid gap-4">
-            <Dial label="Insured for" stops={COVERS} value={input.cover} set={(cover) => change({ cover })} />
-            <Dial label="Hospital bill" stops={BILLS} value={input.bill} set={(bill) => change({ bill })} />
+            <Dial
+              label="Insured for"
+              stops={AMOUNTS}
+              value={input.cover}
+              set={(cover) => change({ cover })}
+            />
+            <Dial label="Hospital bill" stops={AMOUNTS} value={input.bill} set={(bill) => change({ bill })} />
           </div>
           <ul className="mt-5 divide-y border-t">
             {DEMO_CLAUSES.map((c) => (
