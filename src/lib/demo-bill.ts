@@ -15,21 +15,14 @@ export const roomMax = (bill: number) => Math.min(ROOM.max, bill / (DAYS * 5));
 /** Many policies with a room limit set it at 1% of the insured amount a day. */
 const roomLimit = (cover: number) => cover / 100;
 
-/** What the rest of the bill is made of, in parts of 44. */
-const REST = [
-  { label: 'Surgeon and doctors', part: 15, cutBy: 'room' },
-  { label: 'Operation theatre', part: 9, cutBy: 'room' },
-  { label: 'Medicines, implants, tests', part: 15, cutBy: null },
-  { label: 'Gloves, masks, syringes', part: 5, cutBy: 'consumables' },
-] as const;
-
 export const DEMO_CLAUSES = [
-  { id: 'room', text: 'Room rent limit' },
-  { id: 'consumables', text: 'No consumables' },
-  { id: 'deductible', text: 'Deductible' },
-  { id: 'copay', text: 'Co-pay' },
+  { id: 'room', text: 'Room rent limit', line: 'Cut because' },
+  { id: 'consumables', text: 'No consumables', line: 'Consumables' },
+  { id: 'deductible', text: 'Deductible', line: 'Deductible' },
+  { id: 'copay', text: 'Co-pay', line: 'Co-pay' },
 ] as const;
 export type ClauseId = (typeof DEMO_CLAUSES)[number]['id'];
+export const ALL_CLAUSES: ClauseId[] = DEMO_CLAUSES.map((c) => c.id);
 export const clauseMeans = (id: ClauseId, { cover }: DemoInput) =>
   ({
     room: `1% of your cover: ${rupees(roomLimit(cover))} a day.`,
@@ -38,34 +31,15 @@ export const clauseMeans = (id: ClauseId, { cover }: DemoInput) =>
     copay: 'You pay 20% of the rest.',
   })[id];
 
-/** Splits a total by weight into whole rupees that still add up to it. */
-function split(total: number, weights: number[]) {
-  const sum = weights.reduce((a, b) => a + b, 0);
-  let used = 0;
-  let before = 0;
-  return weights.map((w) => {
-    used += w;
-    const upTo = sum ? Math.round((total * used) / sum) : 0;
-    const mine = upTo - before;
-    before = upTo;
-    return mine;
-  });
-}
-
 export function demoBill(on: readonly ClauseId[], input: DemoInput = DEMO_START) {
   const has = (id: ClauseId) => on.includes(id);
   const { cover, bill } = input;
   const room = Math.min(input.room, roomMax(bill));
-  const amounts = split(
-    bill - room * DAYS,
-    REST.map((r) => r.part),
-  );
-  const rows = [
-    { label: `Room, ${DAYS} days`, amount: room * DAYS, cutBy: 'room' as const },
-    ...REST.map((r, n) => ({ label: r.label, cutBy: r.cutBy, amount: amounts[n] })),
-  ];
-  const [medicines, consumables] = [amounts[2], amounts[3]];
-  // Medicines, implants, tests and consumables can't be cut because of the room.
+  // Apart from the room, 15 parts in 44 are medicines, implants and tests, and 5 are consumables.
+  const rest = bill - room * DAYS;
+  const medicines = (rest * 15) / 44;
+  const consumables = Math.round((rest * 5) / 44);
+  // None of those can be cut because of the room.
   const kept = has('consumables') ? medicines / (bill - consumables) : (medicines + consumables) / bill;
   const { youPay, insurerPays, lines } = payForBill({
     bill,
@@ -79,17 +53,14 @@ export function demoBill(on: readonly ClauseId[], input: DemoInput = DEMO_START)
     copayPercent: has('copay') ? 20 : 0,
     coverAvailable: cover,
   });
-  const line = (start: string) => lines.find((l) => l.label.startsWith(start))?.amount ?? 0;
-  const roomCuts = split(
-    line('Cut because'),
-    rows.map((r) => (r.cutBy === 'room' ? r.amount : 0)),
-  );
+  const cut = (start: string) => lines.find((l) => l.label.startsWith(start))?.amount ?? 0;
   return {
     youPay,
     insurerPays,
-    rows: rows.map((r, n) => ({ ...r, cut: r.cutBy === 'consumables' ? line('Consumables') : roomCuts[n] })),
-    deductible: line('Deductible'),
-    copay: line('Co-pay'),
-    above: line('Above'),
+    /** What each clause takes from the claim, and what is left over once the cover runs out. */
+    cuts: [
+      ...DEMO_CLAUSES.map((c) => ({ id: c.id as string, text: c.text as string, amount: cut(c.line) })),
+      { id: 'above', text: 'Above your cover', amount: cut('Above') },
+    ],
   };
 }

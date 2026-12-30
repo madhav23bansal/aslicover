@@ -15,7 +15,7 @@ test('the sliders can return to where they started', () => {
 
 test('the page opens on the example used in the video', () => {
   const out = demoBill(ids);
-  expect(out.rows.map((r) => r.amount)).toEqual([60000, 150000, 90000, 150000, 50000]);
+  expect(out.cuts.map((c) => c.amount)).toEqual([100000, 50000, 50000, 60000, 0]);
   expect([out.youPay, out.insurerPays]).toEqual([260000, 240000]);
 });
 
@@ -25,11 +25,7 @@ test('the bill always adds up, whatever the numbers and clauses', () => {
       const out = demoBill(on, x);
       expect(out.insurerPays + out.youPay).toBe(x.bill);
       expect(out.insurerPays).toBeLessThanOrEqual(x.cover);
-      expect(out.rows.reduce((a, r) => a + r.amount, 0)).toBe(x.bill);
-      expect(out.rows.reduce((a, r) => a + r.cut, 0) + out.deductible + out.copay + out.above).toBe(
-        out.youPay,
-      );
-      for (const r of out.rows) expect(r.cut >= 0 && r.cut <= r.amount).toBe(true);
+      expect(out.cuts.reduce((a, c) => a + c.amount, 0)).toBe(out.youPay);
     }
 });
 
