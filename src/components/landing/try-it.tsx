@@ -5,6 +5,7 @@ import {
   ALL_CLAUSES,
   type ClauseId,
   clauseMeans,
+  costOf,
   DEMO_CLAUSES,
   DEMO_START,
   type DemoInput,
@@ -22,7 +23,8 @@ export function TryIt() {
   const [input, setInput] = useState<DemoInput>(DEMO_START);
   const room = Math.min(input.room, roomMax(input.bill));
   const out = demoBill(on, input);
-  const cut = (id: string) => out.cuts.find((c) => c.id === id)?.amount ?? 0;
+  // The policy already pays all it can, so its other limits stop mattering.
+  const ranOut = out.insurerPays === input.cover && input.bill > input.cover;
   const change = (to: Partial<DemoInput>) => setInput((x) => ({ ...x, ...to }));
   const flip = (id: ClauseId) => setOn((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
   return (
@@ -43,6 +45,7 @@ export function TryIt() {
             <div className="grid grid-cols-2 gap-2.5">
               {DEMO_CLAUSES.map((c) => {
                 const active = on.includes(c.id);
+                const cost = active ? costOf(c.id, on, input) : 0;
                 return (
                   <button
                     key={c.id}
@@ -51,12 +54,20 @@ export function TryIt() {
                     onClick={() => flip(c.id)}
                     className={cn(
                       'rounded-md px-3.5 py-2.5 text-left leading-snug ring-1 transition-colors ring-inset',
-                      active ? 'bg-fail ring-transparent' : 'ring-ink/20 hover:bg-desk',
+                      !active
+                        ? 'ring-ink/20 hover:bg-desk'
+                        : cost
+                          ? 'bg-fail ring-transparent'
+                          : 'bg-unsure ring-transparent',
                     )}
                   >
                     <span className="block font-medium">{c.text}</span>
                     <span className={cn('block text-sm', !active && 'text-muted-foreground')}>
-                      {active ? `−${rupees(cut(c.id))}` : clauseMeans(c.id, input)}
+                      {!active
+                        ? clauseMeans(c.id, input)
+                        : cost
+                          ? `Costs you ${rupees(cost)}`
+                          : 'No extra cost here'}
                     </span>
                   </button>
                 );
@@ -66,11 +77,16 @@ export function TryIt() {
         </div>
         <div className="max-md:order-first">
           <BillRing youPay={out.youPay} insurerPays={out.insurerPays} />
-          <p className="mt-1 min-h-6 text-center text-muted-foreground">
-            {cut('above') > 0 && `${rupees(cut('above'))} is above your cover.`}
-          </p>
+          <div className="mt-3 grid min-h-14 place-items-center">
+            {ranOut && (
+              <p className="max-w-72 rounded-md bg-partly px-3 py-1.5 text-center leading-snug text-balance">
+                Your cover has run out. Raise “Insured for” to pay less.
+              </p>
+            )}
+          </div>
           <p className="sr-only" aria-live="polite">
             You pay {rupees(out.youPay)}. The policy pays {rupees(out.insurerPays)}.
+            {ranOut && ' Your cover has run out.'}
           </p>
         </div>
       </div>

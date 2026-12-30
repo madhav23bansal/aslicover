@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { type ClauseId, DEMO_CLAUSES, DEMO_START, demoBill, ROOM } from '../src/lib/demo-bill';
+import { type ClauseId, costOf, DEMO_CLAUSES, DEMO_START, demoBill, ROOM } from '../src/lib/demo-bill';
 import { AMOUNTS } from '../src/lib/place';
 
 // The last three are typed, not on a stop.
@@ -38,4 +38,11 @@ test('no clause can lower what you pay', () => {
     for (const on of every)
       for (const id of ids.filter((y) => !on.includes(y)))
         expect(demoBill([...on, id] as ClauseId[], x).youPay).toBeGreaterThanOrEqual(demoBill(on, x).youPay);
+});
+
+test('a clause costs nothing extra once the cover has run out', () => {
+  const small = { cover: 200000, bill: 2500000, room: 50000 };
+  expect(demoBill(ids, small).insurerPays).toBe(200000);
+  expect(ids.map((id) => costOf(id, ids, small))).toEqual([0, 0, 0, 0]);
+  expect(ids.map((id) => costOf(id, ids, DEMO_START))).toEqual([80000, 40000, 40000, 60000]);
 });

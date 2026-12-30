@@ -61,3 +61,11 @@ export function demoBill(on: readonly ClauseId[], input: DemoInput = DEMO_START)
     ],
   };
 }
+
+/** How much less you would pay without one clause. Nothing, once the cover has run out anyway. */
+export const costOf = (id: ClauseId, on: readonly ClauseId[], input: DemoInput) =>
+  demoBill(on, input).youPay -
+  demoBill(
+    on.filter((x) => x !== id),
+    input,
+  ).youPay;
