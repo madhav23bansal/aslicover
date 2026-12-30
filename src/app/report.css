@@ -20,7 +20,7 @@
     gap: 0.75rem;
     align-items: center;
   }
-  .print-only {
+  .print-report {
     display: none;
   }
   /* The button fills while it is held and drains when it is let go. */
@@ -929,47 +929,173 @@
       transition: none !important;
     }
   }
+  /* On paper a report is only its two printed pages. */
   @media print {
-    .no-print {
-      display: none;
+    * {
+      animation: none !important;
+      transition: none !important;
+      print-color-adjust: exact;
     }
-    .print-only {
-      display: block;
-    }
+    html,
     body {
       display: block;
       background: #fff;
-      font-size: 10.5pt;
     }
-    * {
-      animation: none !important;
-      print-color-adjust: exact;
+    .report {
+      width: auto;
+      margin: 0;
+      padding: 0;
     }
-    .summary {
-      background: none;
-      box-shadow: none;
+    .report > :not(.print-report) {
+      display: none !important;
+    }
+    .print-report {
+      display: block;
+      font-size: 10pt;
+      line-height: 1.35;
       color: var(--ink);
     }
-    .summary * {
-      color: var(--ink) !important;
+  }
+  .print-report {
+    & > section + section {
+      break-before: page;
     }
-    .halves {
+    header,
+    .split,
+    .brand,
+    .top,
+    .asks li,
+    .checks li {
+      display: flex;
+      align-items: center;
+    }
+    header,
+    .split {
+      justify-content: space-between;
+    }
+    header {
+      padding-bottom: 8pt;
+      border-bottom: 1.5pt solid var(--ink);
+    }
+    .brand {
+      gap: 6pt;
+      font: 600 15pt var(--font-heading);
+    }
+    /* The white half of the logo needs an edge on paper. */
+    .logo path:first-child {
+      fill: var(--ink);
+    }
+    .top {
+      gap: 16pt;
+      margin: 14pt 0 10pt;
+    }
+    .total {
+      font: 700 54pt / 0.9 var(--font-heading);
+    }
+    h1 {
+      font-size: 22pt;
+      font-weight: 600;
+    }
+    h2 {
+      margin: 20pt 0 8pt;
+      font-size: 14pt;
+      font-weight: 600;
+    }
+    h3 {
+      margin-bottom: 4pt;
+      font-size: 11.5pt;
+      font-weight: 600;
+      break-after: avoid;
+    }
+    .line {
+      margin: 0;
+      max-width: none;
+    }
+    .fixes {
+      display: grid;
+      grid-auto-columns: 1fr;
+      grid-auto-flow: column;
+      gap: 10pt;
+    }
+    .fixes li {
+      display: grid;
+      align-content: start;
+      justify-items: center;
+      gap: 3pt;
+      padding: 10pt;
+      border: 1pt solid var(--hl-fail);
+      border-radius: 6pt;
+      text-align: center;
+    }
+    .split strong {
+      font: 600 17pt var(--font-heading);
+    }
+    .bar {
+      display: flex;
+      gap: 2pt;
+      height: 12pt;
+      margin: 4pt 0;
+    }
+    .bar i {
+      border-radius: 2pt;
+      background: var(--hl-fail);
+    }
+    .bar i:last-child {
+      flex: 1;
+      background: var(--hl-pass);
+    }
+    .asks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9pt 16pt;
+    }
+    .asks li {
+      gap: 8pt;
+    }
+    .asks li > :first-child {
+      width: 24pt;
+      height: 24pt;
+    }
+    .asks strong {
       display: block;
     }
-    .card {
+    .checks h2 {
+      margin-top: 0;
+    }
+    .check-columns {
+      columns: 2;
+      column-gap: 20pt;
+    }
+    .check-columns > div {
+      margin-bottom: 11pt;
+    }
+    .checks li {
+      align-items: flex-start;
+      gap: 6pt;
+      padding: 2.5pt 0;
       break-inside: avoid;
     }
-    details::details-content {
-      height: auto;
-      content-visibility: visible;
+    .checks li .mark {
+      flex: none;
+    }
+    em,
+    .small,
+    footer {
+      color: var(--soft);
+      font-style: normal;
+    }
+    em {
+      white-space: nowrap;
+    }
+    footer {
+      margin-top: 8pt;
+      padding-top: 6pt;
+      border-top: 0.5pt solid var(--soft);
+      font-size: 8.5pt;
     }
   }
 }
-/* Print every tab. This sits in the base layer because Tailwind hides [hidden] there, and in that layer it wins. */
-@layer base {
-  @media print {
-    .panel-body[hidden] {
-      display: block !important;
-    }
-  }
+@page {
+  size: A4;
+  margin: 13mm;
 }

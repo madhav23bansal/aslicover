@@ -110,19 +110,12 @@ function Row({
       <h3 className="text-xl font-semibold md:pt-2">{title}</h3>
       <ul className="flex flex-wrap gap-2 md:gap-2.5">
         {list.map((a, n) => (
-          <li
-            key={a.id}
-            className={cn('max-w-full print:w-full', folds && !all && n >= SHOWN && 'hidden print:block')}
-          >
+          <li key={a.id} className={cn('max-w-full', folds && !all && n >= SHOWN && 'hidden')}>
             <Chip a={a} fill={fill} onRead={onRead} />
-            <div className="hidden print:block">
-              <p>{a.why ?? a.what}</p>
-              <Catches list={a.catches} />
-            </div>
           </li>
         ))}
         {folds && (
-          <li className="print:hidden">
+          <li>
             <Button
               variant="link"
               className="h-10 px-2 md:h-11"

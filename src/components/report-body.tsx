@@ -5,9 +5,10 @@ import type { Right } from '@/lib/rights';
 import { type Check, FIXES, fixable, type Status, scoreReport } from '@/lib/score';
 import { type Group, type Place, resetView, useView } from '@/state/view';
 import { type AddOn, AddOns } from './add-ons';
-import { StatusMark, statusLabel } from './art';
+import { StatusMark } from './art';
 import { CheckIcon } from './check-icon';
 import { PdfPage } from './pdf-page';
+import { PrintReport } from './print-report';
 import { type Note, Reader } from './reader';
 import { CopyQuestions } from './report-actions';
 import { type Estimate, ReportSummary } from './report-summary';
@@ -48,6 +49,8 @@ const GROUPS: [Group, string][] = [
   ['extras', 'What else is paid for?'],
   ['insurer', 'How does your insurer do?'],
 ];
+
+const URGENT: Status[] = ['fail', 'partial', 'unknown', 'pass'];
 
 /** The page a finding was read from, or a plain reason why there isn't one. */
 function Proven({
@@ -243,7 +246,7 @@ export function ReportBody({
       </section>
 
       <Tabs value={tab} onValueChange={(v: string) => setTab(v)} className="block">
-        <div ref={tabs} className="report-tabs w-fit scroll-mt-3 print:hidden">
+        <div ref={tabs} className="report-tabs w-fit scroll-mt-3">
           <TabsList className="relative h-auto! gap-0 rounded-full bg-white p-1.5 shadow-lg ring-1 ring-ink/8">
             <TabsIndicator />
             {TABS.filter(([k]) => k !== 'addons' || addOns.length > 0).map(([k, label]) => (
@@ -254,7 +257,7 @@ export function ReportBody({
           </TabsList>
         </div>
 
-        <TabsContent keepMounted value="summary" className="report-summary print:hidden">
+        <TabsContent keepMounted value="summary" className="report-summary">
           <ReportSummary
             findings={findings}
             groups={GROUPS}
@@ -272,7 +275,7 @@ export function ReportBody({
         </TabsContent>
 
         <TabsContent keepMounted value="findings" className="panel-body">
-          <div className="findings card no-print">
+          <div className="findings card">
             <Accordion
               value={group ? [group] : []}
               onValueChange={(v: Group[]) => {
@@ -333,21 +336,6 @@ export function ReportBody({
               </aside>
             )}
           </div>
-          {GROUPS.map(([k, question]) => (
-            <section key={k} className="print-only">
-              <h2 className="mt-5 mb-1 text-xl font-semibold">{question}</h2>
-              <ul>
-                {inGroup(k).map((f) => (
-                  <li key={f.id}>
-                    <strong>
-                      {f.title} ({statusLabel(f.status).toLowerCase()}):
-                    </strong>{' '}
-                    {f.says} {f.quote && <q>{f.quote}</q>} {f.proof[0] && `(${f.proof[0].where})`}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
         </TabsContent>
 
         <TabsContent keepMounted value="costs" className="panel-body">
@@ -356,7 +344,7 @@ export function ReportBody({
 
         <TabsContent keepMounted value="improve" className="panel-body">
           <div className="halves">
-            <section className="card no-print">
+            <section className="card">
               <h2>What if you fixed it?</h2>
               {options.length === 0 || next.total === null ? (
                 <p>There is nothing big left to fix.</p>
@@ -419,6 +407,21 @@ export function ReportBody({
           <AddOns list={addOns} onRead={setReading} />
         </TabsContent>
       </Tabs>
+
+      <PrintReport
+        sample={sample}
+        name={name}
+        today={today}
+        verdict={now.verdict}
+        total={now.total}
+        provisional={now.provisional}
+        findings={findings}
+        groups={GROUPS}
+        questions={[...questions].sort((a, b) => URGENT.indexOf(a.status) - URGENT.indexOf(b.status))}
+        estimate={estimate}
+        addOns={addOns}
+        files={files}
+      />
 
       {reading && (
         <Reader

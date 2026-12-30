@@ -120,13 +120,7 @@ function Dial({
       <p id={id} className="font-medium">
         {label}
       </p>
-      <Slider
-        className="print:hidden"
-        {...range}
-        aria-labelledby={id}
-        value={[value]}
-        onValueChange={(v) => set([v].flat()[0])}
-      />
+      <Slider {...range} aria-labelledby={id} value={[value]} onValueChange={(v) => set([v].flat()[0])} />
     </div>
   );
 }

@@ -23,7 +23,6 @@ const STATUS: Record<Status, { label: string; path: string }> = {
     path: 'M9 9.500a3 3 0 1 1 4.200 2.700c-.8.400-1.200 1-1.200 1.800M12 17.300v.2',
   },
 };
-export const statusLabel = (s: Status) => STATUS[s].label;
 export function StatusMark({ status, bare }: { status: Status; bare?: boolean }) {
   return (
     <span className={`mark mark-${status}`}>

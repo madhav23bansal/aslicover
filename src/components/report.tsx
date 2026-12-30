@@ -216,7 +216,7 @@ export function ReportView({
           AI found the terms and fixed rules gave the score. Check the highlighted lines before you act. This
           is information, not insurance advice.
         </p>
-        <div className="row no-print">
+        <div className="row">
           <SavePdf />
           {id && <DeleteReport id={id} />}
         </div>

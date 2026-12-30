@@ -10,7 +10,6 @@ export function CopyQuestions({ text }: { text: string }) {
   return (
     <Button
       variant="outline"
-      className="print:hidden"
       onClick={() =>
         navigator.clipboard.writeText(text).then(
           () => setState('Copied'),
