@@ -30,6 +30,8 @@ async function pdfjs() {
 const SAFE = { enableXfa: false, maxImageSize: 60_000_000 };
 /** The longest side a drawn page may have. A file can declare a page of any size. */
 const MAX_SIDE = 6000;
+/** Safari on a phone draws nothing at all on a canvas with more pixels than this. */
+const MAX_PIXELS = 16_000_000;
 
 /** Opens a chosen file so its text can be read. */
 export const openData = async (data: Uint8Array, password?: string) =>
@@ -62,6 +64,7 @@ export function drawPage(pdf: PDFDocumentProxy, page: number, width: number, can
     const scale = Math.min(
       (width / full.width) * Math.min(2, window.devicePixelRatio || 1),
       MAX_SIDE / Math.max(full.width, full.height),
+      Math.sqrt(MAX_PIXELS / (full.width * full.height)),
     );
     const viewport = sheet.getViewport({ scale });
     canvas.width = Math.floor(viewport.width);

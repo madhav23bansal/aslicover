@@ -1,11 +1,13 @@
 'use client';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { PageFlip } from 'page-flip';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Mark } from '@/lib/facts';
 import { drawPage, openPdf } from '@/lib/pdf-view';
 import type { Status } from '@/lib/score';
 import { boxStyle } from './pdf-page';
+import { type Line, type ScrollHandle, ScrollPages } from './scroll-pages';
 import { Button } from './ui/button';
 import { NativeSelect, NativeSelectOption } from './ui/native-select';
 import { Slider } from './ui/slider';
@@ -22,20 +24,44 @@ type Props = {
 
 const WORST: Status[] = ['fail', 'partial', 'pass', 'unknown'];
 
-/** The whole policy as a book: drag a corner, swipe, click or use the arrow keys to turn pages. */
+/** Findings can share a line. The worst one gives it its colour, so highlighters never mix. */
+function linesOn(notes: Note[], page: number): Line[] {
+  const lines = new Map<string, Line>();
+  for (const note of notes.filter((x) => x.mark.page === page))
+    for (const box of note.mark.boxes) {
+      const line = lines.get(box.join());
+      if (line) line.notes.push(note);
+      else lines.set(box.join(), { box, notes: [note] });
+    }
+  for (const { notes: said } of lines.values())
+    said.sort((a, b) => WORST.indexOf(a.status) - WORST.indexOf(b.status));
+  return [...lines.values()];
+}
+
+/**
+ * The whole policy. A wide screen shows it as a book: drag a corner, click or use the arrow keys to
+ * turn pages. Phones, and anyone who zooms in, get pages that scroll, because a book needs the same
+ * sideways swipe that moves around a page.
+ */
 export function Reader({ files, notes, start, onClose, onPick }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const shelf = useRef<HTMLDivElement>(null);
   const book = useRef<PageFlip | null>(null);
   const [doc, setDoc] = useState(start.doc);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [page, setPage] = useState(start.page);
   const [zoom, setZoom] = useState(1);
-  const [spread, setSpread] = useState(true);
+  const pages = useRef<ScrollHandle>(null);
+  const [room, setRoom] = useState<{ w: number; h: number } | null>(null);
   const [failed, setFailed] = useState(false);
   const at = useRef(start.page);
   const here = notes.filter((n) => n.mark.doc === doc);
   const total = pdf?.numPages ?? 0;
+  const wide = !!room && room.w >= 820 && room.h >= 400;
+  const asBook = wide && zoom === 1;
+  const spread = asBook && total > 1;
+  const closer = wide ? 1.6 : 2;
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -46,8 +72,34 @@ export function Reader({ files, notes, start, onClose, onPick }: Props) {
   }, []);
 
   useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    let wait: ReturnType<typeof setTimeout> | undefined;
+    const measure = () => setRoom({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const resized = new ResizeObserver(() => {
+      clearTimeout(wait);
+      wait = setTimeout(
+        () =>
+          setRoom((r) =>
+            r?.w === el.clientWidth && r.h === el.clientHeight
+              ? r
+              : { w: el.clientWidth, h: el.clientHeight },
+          ),
+        150,
+      );
+    });
+    resized.observe(el);
+    return () => {
+      clearTimeout(wait);
+      resized.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
     let live = true;
     setPdf(null);
+    setFailed(false);
     openPdf(files[doc].url).then(
       (p) => live && setPdf(p),
       () => live && setFailed(true),
@@ -59,8 +111,8 @@ export function Reader({ files, notes, start, onClose, onPick }: Props) {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `here` follows `doc`, and rebuilding on every render would reset the book
   useEffect(() => {
-    const host = stage.current;
-    if (!pdf || !host) return;
+    const host = shelf.current;
+    if (!pdf || !host || !room || !asBook) return;
     let live = true;
     let flip: PageFlip | null = null;
     const jobs = new Map<number, () => void>();
@@ -72,10 +124,8 @@ export function Reader({ files, notes, start, onClose, onPick }: Props) {
       if (!live) return;
       const size = first.getViewport({ scale: 1 });
       const ratio = size.height / size.width;
-      const room = { w: host.clientWidth, h: host.clientHeight };
-      const two = room.w >= 820 && pdf.numPages > 1;
-      setSpread(two);
-      const width = Math.floor(Math.min(room.w / (two ? 2 : 1), room.h / ratio) * zoom);
+      const two = pdf.numPages > 1;
+      const width = Math.floor(Math.min(room.w / (two ? 2 : 1), room.h / ratio));
       const height = Math.floor(width * ratio);
       root.style.width = `${width * (two ? 2 : 1)}px`;
       root.style.height = `${height}px`;
@@ -87,16 +137,7 @@ export function Reader({ files, notes, start, onClose, onPick }: Props) {
         canvas.setAttribute('role', 'img');
         canvas.setAttribute('aria-label', `Page ${n + 1}`);
         leaf.append(canvas);
-        // Findings can share a line. The worst one gives it its colour, so highlighters never mix.
-        const lines = new Map<string, { box: Mark['boxes'][number]; notes: Note[] }>();
-        for (const note of here.filter((x) => x.mark.page === n + 1))
-          for (const box of note.mark.boxes) {
-            const line = lines.get(box.join());
-            if (line) line.notes.push(note);
-            else lines.set(box.join(), { box, notes: [note] });
-          }
-        for (const { box, notes: said } of lines.values()) {
-          said.sort((a, b) => WORST.indexOf(a.status) - WORST.indexOf(b.status));
+        for (const { box, notes: said } of linesOn(here, n + 1)) {
           const hl = document.createElement('span');
           hl.className = `hl hl-${said[0].status}`;
           hl.title = said.map((x) => `${x.title}: ${x.says}`).join('\n');
@@ -122,7 +163,7 @@ export function Reader({ files, notes, start, onClose, onPick }: Props) {
         maxShadowOpacity: 0.45,
         flippingTime: calm ? 1 : 800,
         autoSize: false,
-        mobileScrollSupport: zoom > 1,
+        mobileScrollSupport: false,
       });
       flip.loadFromHTML(leaves);
       book.current = flip;
@@ -158,21 +199,21 @@ export function Reader({ files, notes, start, onClose, onPick }: Props) {
       flip?.destroy();
       host.replaceChildren();
     };
-  }, [pdf, zoom]);
+  }, [pdf, asBook, room]);
 
-  const go = useCallback((to: number) => {
+  const go = (to: number, glide = true) => {
     const b = book.current;
-    if (!b) return;
+    if (!b) return pages.current?.go(to, glide);
     // Neighbouring pages turn; far ones open directly, so nobody waits through forty pages.
     if (Math.abs(to - at.current) <= 3) b.flip(to - 1);
-    else {
-      b.turnToPage(to - 1);
-    }
-  }, []);
-  const turn = useCallback(
-    (by: 1 | -1) => (by > 0 ? book.current?.flipNext() : book.current?.flipPrev()),
-    [],
-  );
+    else b.turnToPage(to - 1);
+  };
+  const turn = (by: 1 | -1) => {
+    const b = book.current;
+    if (!b) return go(Math.min(total, Math.max(1, at.current + by)));
+    if (by > 0) b.flipNext();
+    else b.flipPrev();
+  };
 
   const marked = [...new Set(here.map((n) => n.mark.page))].sort((a, b) => a - b);
   // With two pages open, the pair is 1, 2-3, 4-5 and so on.
@@ -187,6 +228,8 @@ export function Reader({ files, notes, start, onClose, onPick }: Props) {
       onClose={onClose}
       onKeyDown={(e) => {
         if ((e.target as HTMLElement).matches('input, select')) return;
+        // Zoomed in, the arrow keys move around the page.
+        if (zoom > 1) return;
         if (e.key === 'ArrowRight') turn(1);
         if (e.key === 'ArrowLeft') turn(-1);
       }}
@@ -194,6 +237,7 @@ export function Reader({ files, notes, start, onClose, onPick }: Props) {
       <header>
         {files.length > 1 ? (
           <NativeSelect
+            className="min-w-0 flex-1 sm:max-w-md"
             aria-label="Document"
             value={doc}
             onChange={(e) => {
@@ -212,18 +256,40 @@ export function Reader({ files, notes, start, onClose, onPick }: Props) {
           <strong>{files[doc].name}</strong>
         )}
         <div className="row">
-          <Button variant="outline" onClick={() => setZoom((z) => (z === 1 ? 1.6 : 1))}>
-            {zoom === 1 ? 'Zoom in' : 'Fit page'}
+          <Button variant="outline" onClick={() => setZoom((z) => (z === 1 ? closer : 1))}>
+            {zoom === 1 ? 'Zoom in' : wide ? 'Fit page' : 'Fit width'}
           </Button>
           <Button onClick={() => dialog.current?.close()}>Close</Button>
         </div>
       </header>
-      <div className={`stage ${zoom > 1 ? 'zoomed' : ''}`} ref={stage} />
+      <div className="stage" ref={stage}>
+        {asBook && <div className="shelf" ref={shelf} />}
+        {pdf && room && !asBook && (
+          <ScrollPages
+            key={doc}
+            ref={pages}
+            pdf={pdf}
+            start={at.current}
+            fit={wide ? `${Math.min(room.w / 2, room.h / Math.SQRT2)}px` : '100%'}
+            zoom={zoom}
+            closer={closer}
+            linesOn={(n) => linesOn(here, n)}
+            onZoom={setZoom}
+            onPage={(n) => {
+              at.current = n;
+              setPage(n);
+            }}
+            onPick={onPick}
+            onFail={() => setFailed(true)}
+          />
+        )}
+      </div>
       {!pdf && !failed && <p className="reader-note">Opening your policy</p>}
       {failed && <p className="reader-note">This PDF could not be opened. Close the reader and try again.</p>}
       <footer>
-        <Button variant="outline" onClick={() => turn(-1)} disabled={page <= 1}>
-          Previous
+        <Button variant="outline" aria-label="Previous page" onClick={() => turn(-1)} disabled={page <= 1}>
+          <ChevronLeft aria-hidden="true" className="size-5!" />
+          <span className="max-md:hidden">Previous</span>
         </Button>
         <div className="scrub">
           <Slider
@@ -231,14 +297,15 @@ export function Reader({ files, notes, start, onClose, onPick }: Props) {
             max={Math.max(2, total)}
             value={[page]}
             aria-label="Page"
-            onValueChange={(v) => go(Math.min(total, [v].flat()[0]))}
+            onValueChange={(v) => go(Math.min(total, [v].flat()[0]), false)}
           />
           <span>
             {last > page ? `Pages ${page} and ${last}` : `Page ${page}`} of {total || '…'}
           </span>
         </div>
-        <Button variant="outline" onClick={() => turn(1)} disabled={last >= total}>
-          Next
+        <Button variant="outline" aria-label="Next page" onClick={() => turn(1)} disabled={last >= total}>
+          <span className="max-md:hidden">Next</span>
+          <ChevronRight aria-hidden="true" className="size-5!" />
         </Button>
         {next !== undefined && (
           <Button variant="marker" onClick={() => go(next)}>

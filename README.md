@@ -8,7 +8,7 @@
 <h3 align="center">Hospital ka bill aaya. Policy kitna degi?</h3>
 
 <p align="center">
-  Upload your Indian health insurance policy. See what it will really pay.
+  Upload your Indian health insurance policy. Estimate your share of a hospital bill and check the policy clauses behind it.
 </p>
 
 <p align="center">
@@ -27,8 +27,8 @@
 |---|---|
 | **A score out of 100** | Fixed rules, not the AI, decide it. Room limits, illness limits, co-pay and deductibles can each hold it under 60. |
 | **What to fix first** | The biggest problems on top. Switch on a fix and watch the score move. |
-| **The exact line** | Every finding is highlighted in your own PDF, which you can read page by page like a book. |
-| **Your share of a bill** | Set the hospital bill and room price to see what you would pay. |
+| **The exact line** | Every finding is highlighted in your own PDF, which you can read page by page like a book, or scroll and pinch to zoom on a phone. |
+| **Your share of a bill** | Compare two room rates and edit the hospital bill to estimate your share. |
 | **Which add-ons** | Worth having, depends on you, or usually skip. |
 | **Questions to ask** | Whatever your policy doesn't say, ready to copy and send to your insurer. |
 
@@ -65,7 +65,7 @@ Uploading the same policy again opens the report already saved in your browser, 
 ## Privacy
 
 - **PDFs and reports stay in your browser.** Reports are in localStorage and PDFs in IndexedDB. Deleting a report deletes both.
-- **The policy's text is sent to an AI provider** as soon as you choose a file. That includes any health conditions
+- **The policy's text is sent to an AI provider** after you review your files and select **Analyse policy** for a new check. That includes any health conditions
   printed on it. This app's server passes it on without storing or logging it.
 - **Hiding personal details relies on patterns**, so it can miss some.
 

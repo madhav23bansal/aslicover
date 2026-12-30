@@ -440,7 +440,7 @@
   }
   /* The policy as a book */
   .reader {
-    width: 100vw;
+    width: 100%;
     height: 100dvh;
     max-width: none;
     max-height: none;
@@ -452,7 +452,7 @@
   }
   .reader[open] {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
     animation: arrive 0.25s ease-out;
   }
   .reader header,
@@ -489,12 +489,47 @@
     margin: 1.2rem;
     overflow: hidden;
   }
-  .stage.zoomed {
-    place-items: start;
-    overflow: auto;
-  }
-  .stage > div {
+  .shelf > div {
     margin: auto;
+  }
+  /* Pages one under another. The browser scrolls them both ways; two fingers zoom. */
+  .scroll-pages {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-anchor: none;
+    touch-action: pan-x pan-y;
+    outline-offset: -3px;
+  }
+  .scroll-track {
+    display: grid;
+    gap: 0.6rem;
+    width: calc(var(--fit) * var(--zoom, 1));
+    margin-inline: auto;
+  }
+  .scroll-sheet {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+  }
+  .scroll-sheet canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .scroll-sheet .hl {
+    padding: 0;
+    border: 0;
+    animation: none;
+  }
+  /* Printed lines are thin on a phone, so a finger gets some room around them. */
+  .scroll-sheet .hl::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
   }
   .leaf {
     background: #fff;
@@ -789,15 +824,44 @@
     .line-zones .here {
       white-space: nowrap;
     }
+    .reader header,
+    .reader footer {
+      padding: 0.5rem 0.8rem;
+    }
     .reader footer {
       flex-wrap: wrap;
+      gap: 0.3rem 0.6rem;
+    }
+    .reader footer > :last-child:not(:nth-child(3)) {
+      margin-left: auto;
     }
     .scrub {
       order: -1;
       flex: 1 0 100%;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1rem;
     }
     .stage {
-      margin: 0.6rem;
+      margin: 0;
+    }
+  }
+  /* A phone on its side: give the height to the page. */
+  @media (max-height: 480px) {
+    .reader header,
+    .reader footer {
+      flex-wrap: nowrap;
+      padding-block: 0.2rem;
+    }
+    .scrub {
+      order: 0;
+      flex: 1 1 0;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1rem;
+    }
+    .stage {
+      margin: 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {
