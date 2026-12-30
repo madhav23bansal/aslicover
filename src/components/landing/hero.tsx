@@ -1,12 +1,24 @@
 'use client';
 import { AnimatePresence, motion, useInView, useMotionValue, useSpring } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Amount } from '@/components/amount';
 import { PlayButton } from '@/components/play-button';
+import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { UploadButton } from '@/components/upload';
-import { type ClauseId, DEMO_CLAUSES, DEMO_ROWS, DEMO_TOTAL, demoBill } from '@/lib/demo-bill';
-import { rupees } from '@/lib/format';
+import {
+  BILLS,
+  type ClauseId,
+  COVERS,
+  clauseMeans,
+  DEMO_CLAUSES,
+  DEMO_START,
+  type DemoInput,
+  demoBill,
+  ROOM,
+  roomMax,
+} from '@/lib/demo-bill';
+import { rupees, short } from '@/lib/format';
 import { useCalm } from '@/lib/use-calm';
 import { cn } from '@/lib/utils';
 
@@ -15,12 +27,13 @@ const SPRING = { stiffness: 90, damping: 18 };
 /** A hospital bill that shows what four common policy clauses do to it. */
 export function Hero() {
   const [on, setOn] = useState<ClauseId[]>([]);
+  const [input, setInput] = useState<DemoInput>(DEMO_START);
   const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false);
   const stage = useRef<HTMLElement>(null);
   const seen = useInView(stage, { amount: 0.3 });
   const calm = useCalm();
-  const out = demoBill(on);
+  const out = demoBill(on, input);
 
   // With less motion, the bill shows two clauses and waits.
   useEffect(() => {
@@ -43,6 +56,18 @@ export function Hero() {
     setOn((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
   }
 
+  const rooms = Array.from(
+    { length: (roomMax(input.bill) - ROOM.min) / ROOM.step + 1 },
+    (_, n) => ROOM.min + n * ROOM.step,
+  );
+  function turn(change: Partial<DemoInput>) {
+    setPlaying(false);
+    setInput((x) => {
+      const to = { ...x, ...change };
+      return { ...to, room: Math.min(to.room, roomMax(to.bill)) };
+    });
+  }
+
   const rotateX = useSpring(useMotionValue(0), SPRING);
   const rotateY = useSpring(useMotionValue(0), SPRING);
 
@@ -51,7 +76,8 @@ export function Hero() {
     return (
       <Clause
         key={c.id}
-        {...c}
+        text={c.text}
+        means={clauseMeans(c.id, input)}
         side={side}
         on={on.includes(c.id)}
         onFlip={() => flip(c.id)}
@@ -69,11 +95,16 @@ export function Hero() {
         rotateX.set((0.5 - e.clientY / innerHeight) * 6);
       }}
     >
-      <div className="mx-auto max-w-3xl pt-[clamp(0.75rem,3dvh,3rem)] pb-[clamp(1.25rem,3.4dvh,2.75rem)] text-center">
+      <div className="mx-auto max-w-3xl pt-[clamp(0.75rem,3dvh,3rem)] pb-[clamp(0.75rem,2.4dvh,2rem)] text-center">
         <h1 className="text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.05] font-semibold tracking-tight text-balance">
           Hospital ka bill aaya. Policy kitna degi?
         </h1>
-        <p className="mx-auto mt-3 max-w-xl text-lg text-on-ink">Four small lines. One big bill.</p>
+      </div>
+
+      <div className="mx-auto mb-[clamp(1.25rem,3.4dvh,2.5rem)] grid max-w-xl gap-x-9 gap-y-1 md:max-w-3xl md:grid-cols-3 lg:max-w-4xl">
+        <Dial label="Insured for" stops={COVERS} value={input.cover} set={(cover) => turn({ cover })} />
+        <Dial label="Hospital bill" stops={BILLS} value={input.bill} set={(bill) => turn({ bill })} />
+        <Dial label="Room per day" stops={rooms} value={input.room} set={(room) => turn({ room })} />
       </div>
 
       <div className="mx-auto grid max-w-xl items-center lg:max-w-6xl gap-x-9 gap-y-3 lg:grid-cols-[1fr_minmax(0,430px)_1fr]">
@@ -87,7 +118,7 @@ export function Hero() {
           animate={{ y: 0 }}
           transition={{ type: 'spring', stiffness: 60, damping: 15 }}
         >
-          <Paper out={out} on={on} playing={playing} onPlay={() => setPlaying(!playing)} />
+          <Paper out={out} bill={input.bill} playing={playing} onPlay={() => setPlaying(!playing)} />
         </motion.div>
         <div className="relative z-10 order-3 grid gap-3 lg:gap-8">
           {[2, 3].map((n) => clause(n, 'right'))}
@@ -99,20 +130,52 @@ export function Hero() {
   );
 }
 
+/** One number the visitor can change. On a phone the label, slider and value share a line. */
+function Dial({
+  label,
+  stops,
+  value,
+  set,
+}: {
+  label: string;
+  value: number;
+  set: (n: number) => void;
+  stops: number[];
+}) {
+  const id = useId();
+  return (
+    <div className="grid grid-cols-[6.6rem_1fr_5.4rem] items-center gap-x-3 md:grid-cols-[1fr_auto]">
+      <span id={id} className="text-on-ink">
+        {label}
+      </span>
+      <Slider
+        max={stops.length - 1}
+        aria-labelledby={id}
+        className="md:order-3 md:col-span-2 **:data-[slot=slider-range]:bg-marker **:data-[slot=slider-thumb]:border-marker **:data-[slot=slider-track]:bg-white/20"
+        say={(n) => short(stops[n])}
+        value={[stops.indexOf(value)]}
+        onValueChange={(v) => set(stops[[v].flat()[0]])}
+      />
+      <span className="text-right text-lg font-semibold tabular-nums">{short(value)}</span>
+    </div>
+  );
+}
+
 function Paper({
   out,
-  on,
+  bill,
   playing,
   onPlay,
 }: {
   out: ReturnType<typeof demoBill>;
-  on: ClauseId[];
+  bill: number;
   playing: boolean;
   onPlay: () => void;
 }) {
-  const extra: { id: ClauseId; label: string; amount: number }[] = [
+  const extra: { id: string; label: string; amount: number }[] = [
     { id: 'deductible', label: 'Deductible', amount: out.deductible },
     { id: 'copay', label: 'Co-pay, 20% of the rest', amount: out.copay },
+    { id: 'above', label: 'Above your cover', amount: out.above },
   ];
   return (
     <div className="relative rounded-t-md bg-white px-5 pt-4 pb-3 text-ink lg:pb-7 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.65)] sm:px-7">
@@ -121,18 +184,18 @@ function Paper({
         <PlayButton playing={playing} what="the example" onClick={onPlay} />
       </div>
       <ul>
-        {DEMO_ROWS.map((r, n) => (
-          <Row key={r.label} label={r.label} amount={r.amount} cut={out.rows[n]} />
+        {out.rows.map((r) => (
+          <Row key={r.label} label={r.label} amount={r.amount} cut={r.cut} />
         ))}
       </ul>
       <div className="mt-1.5 flex justify-between border-t border-dashed border-ink/40 pt-1.5 text-lg font-bold">
         <span>Total</span>
-        <span className="tabular-nums">{rupees(DEMO_TOTAL)}</span>
+        <span className="tabular-nums">{rupees(bill)}</span>
       </div>
       <ul className="min-h-[3.4rem]">
         <AnimatePresence initial={false}>
           {extra
-            .filter((x) => on.includes(x.id))
+            .filter((x) => x.amount > 0)
             .map((x) => (
               <motion.li
                 key={x.id}

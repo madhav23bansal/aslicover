@@ -17,10 +17,11 @@ export type BillLine = { label: string; amount: number };
 /** What one hospital bill would cost the policyholder. An estimate: real claims follow the full wording. */
 export function payForBill(i: BillInput): { youPay: number; insurerPays: number; lines: BillLine[] } {
   const lines: BillLine[] = [];
-  let left = Math.max(0, i.bill);
+  let left = Math.max(0, Math.round(i.bill));
   const cut = (label: string, amount: number) => {
-    const a = Math.min(left, Math.max(0, amount));
-    if (a > 0) lines.push({ label, amount: Math.round(a) });
+    // Whole rupees at every step, so the lines always add up.
+    const a = Math.min(left, Math.max(0, Math.round(amount)));
+    if (a > 0) lines.push({ label, amount: a });
     left -= a;
   };
   if (!i.consumablesCovered)
