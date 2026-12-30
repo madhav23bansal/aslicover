@@ -5,9 +5,9 @@ import { PolicyPage } from '@/components/policy-page';
 import { useCalm } from '@/lib/use-calm';
 
 const STEPS = [
-  ['Upload', 'The PDF stays on your device.'],
-  ['Hide names', 'We black out the names and IDs we spot.'],
-  ['See the truth', 'AI finds the lines. Fixed rules score them.'],
+  ['You upload', 'The PDF stays on your device.'],
+  ['We hide names', 'Automatic, for the names and IDs we spot.'],
+  ['You see the truth', 'AI reads the text. Fixed rules score it.'],
 ] as const;
 
 /** One page going through the three steps, joined by a line that draws as you scroll. */
