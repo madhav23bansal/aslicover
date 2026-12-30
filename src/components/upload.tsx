@@ -134,9 +134,7 @@ export function Progress() {
           </Button>
         </div>
         {!stuck && files.length === 1 && (
-          <p className="mt-2 text-base text-muted-foreground">
-            Add the schedule and the full wording together for the best result.
-          </p>
+          <p className="mt-2 text-base text-muted-foreground">Got two policy PDFs? Upload both together.</p>
         )}
       </section>
     </main>
