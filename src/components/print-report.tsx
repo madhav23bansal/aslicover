@@ -66,7 +66,7 @@ export function PrintReport({
           </span>
           <span>
             {sample ? 'Sample, fictional policy. ' : ''}
-            {new Date(today).toLocaleDateString('en-IN', { dateStyle: 'long' })}
+            {new Date(today).toLocaleDateString('en-IN', { dateStyle: 'long', timeZone: 'Asia/Kolkata' })}
           </span>
         </header>
         <div className="top">
