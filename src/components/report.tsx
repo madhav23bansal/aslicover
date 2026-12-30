@@ -34,7 +34,7 @@ export function ReportView({
   const today = new Date();
   const s = scoreReport(report, today);
   const plan = coverPlan(report.facts);
-  const { facts, profile, marks } = report;
+  const { facts, profile, marks = {} } = report;
   const texts = (ids: string[]) =>
     ids.flatMap((x) => {
       const p = report.passages[x];

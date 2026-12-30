@@ -43,7 +43,10 @@ export function Progress() {
   const router = useRouter();
   const [seconds, setSeconds] = useState(0);
   const stuck = locked !== null || !!error;
-  useEffect(() => scrollTo({ top: 0, behavior: 'instant' }), []);
+  useEffect(() => {
+    // Braces matter: newer browsers return a promise here, and React would call it as a cleanup.
+    scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
   useEffect(() => {
     if (report) router.push(`/report/${report}`);
   }, [report, router]);
