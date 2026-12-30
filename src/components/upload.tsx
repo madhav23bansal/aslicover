@@ -86,8 +86,8 @@ export function Progress() {
               marks={Math.min(4, Math.floor(share / 22))}
               className="mx-auto mb-6 w-36"
             />
-            <h1 className="text-4xl font-semibold">Checking your policy</h1>
-            <p className="mt-1 text-lg text-muted-foreground">
+            <h1 className="text-3xl font-semibold">Checking your policy</h1>
+            <p className="mt-1 text-base text-muted-foreground">
               {seconds < 45 ? 'About half a minute.' : 'Long policies take longer. Still working.'}
             </p>
             <div
@@ -149,11 +149,11 @@ function Trouble() {
   return (
     <>
       <FileWarning className="mx-auto mb-4 size-14" strokeWidth={1.6} aria-hidden="true" />
-      <h1 className="text-4xl font-semibold">
+      <h1 className="text-3xl font-semibold">
         {locked === null ? 'The check stopped' : 'This PDF is locked'}
       </h1>
       {error && (
-        <p role="alert" className="mt-3 text-lg font-medium text-bad">
+        <p role="alert" className="mt-3 text-base font-medium text-bad">
           {error}
         </p>
       )}

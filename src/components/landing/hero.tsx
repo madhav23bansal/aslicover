@@ -23,11 +23,11 @@ export function Hero() {
   const out = demoBill(ALL_CLAUSES.slice(0, shown));
   return (
     <section className="grid min-h-[min(44rem,calc(100dvh-8.5rem))] content-center bg-ink px-4 pt-6 pb-14 text-center text-white">
-      <h1 className="mx-auto max-w-3xl text-[clamp(1.9rem,8.4vw,2.6rem)] md:text-[clamp(3rem,6vw,4.6rem)] leading-[1.03] font-semibold tracking-tight text-balance">
+      <h1 className="mx-auto max-w-3xl text-hero leading-[1.03] font-semibold tracking-tight text-balance">
         <span className="inline-block">Hospital ka bill aaya.</span>{' '}
         <span className="inline-block">Policy kitna degi?</span>
       </h1>
-      <p className="mt-4 text-lg text-on-ink">Example: a {short(DEMO_START.bill)} bill</p>
+      <p className="mt-4 text-base text-on-ink">Example: a {short(DEMO_START.bill)} bill</p>
 
       <div className="mx-auto mt-[clamp(1.5rem,4.5dvh,2.75rem)] w-full max-w-3xl" aria-hidden="true">
         <div className="flex items-end justify-between text-left">
@@ -74,9 +74,6 @@ export function Hero() {
 const Side = ({ label, value, className }: { label: string; value: number; className?: string }) => (
   <p className={className}>
     <span className="block text-on-ink">{label}</span>
-    <Amount
-      value={value}
-      className="font-heading text-[clamp(1.7rem,5vw,2.9rem)] leading-none font-semibold"
-    />
+    <Amount value={value} className="text-title leading-none font-semibold" />
   </p>
 );

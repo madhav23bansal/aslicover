@@ -50,7 +50,7 @@ function Links() {
             Your reports ({reports.length})
           </PopoverTrigger>
           <PopoverContent className="w-[min(26rem,calc(100vw-2rem))]">
-            <PopoverTitle className="font-heading text-xl font-semibold">Your reports</PopoverTitle>
+            <PopoverTitle className="text-xl font-semibold">Your reports</PopoverTitle>
             <ul className="max-h-[50dvh] divide-y overflow-y-auto">
               {reports.map((r) => (
                 <li key={r.id} className="flex flex-wrap justify-between gap-x-4 py-2.5 text-base">
@@ -98,7 +98,7 @@ function DropAnywhere() {
   if (!over) return null;
   return (
     <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-ink/85 p-6">
-      <div className="rounded-xl border-2 border-dashed border-white px-10 py-14 text-center font-heading text-3xl font-semibold text-white">
+      <div className="rounded-xl border-2 border-dashed border-white px-10 py-14 text-center text-3xl font-semibold text-white">
         Drop your policy PDFs
       </div>
     </div>

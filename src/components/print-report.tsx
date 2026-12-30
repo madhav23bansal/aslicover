@@ -3,6 +3,7 @@ import type { Advice } from '@/lib/score';
 import type { Group } from '@/state/view';
 import type { AddOn } from './add-ons';
 import { Logo, StatusMark } from './art';
+import { BillRing } from './calculator';
 import { CheckIcon } from './check-icon';
 import type { Finding, Question } from './report-body';
 import type { Estimate } from './report-summary';
@@ -96,18 +97,7 @@ export function PrintReport({
         {estimate && (
           <>
             <h2>If your hospital bill is {short(estimate.bill)}</h2>
-            <div className="split">
-              <p>
-                You pay <strong>{rupees(estimate.youPay)}</strong>
-              </p>
-              <p>
-                Policy pays <strong>{rupees(estimate.insurerPays)}</strong>
-              </p>
-            </div>
-            <div className="bar">
-              <i style={{ width: `${(estimate.youPay / estimate.bill) * 100}%` }} />
-              <i />
-            </div>
+            <BillRing className="ring-chart" youPay={estimate.youPay} insurerPays={estimate.insurerPays} />
             <p className="small">Estimate with a {rupees(estimate.room)} room.</p>
           </>
         )}

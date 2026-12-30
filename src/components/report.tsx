@@ -182,7 +182,7 @@ export function ReportView({
         }
         costs={
           plan ? (
-            <div className="halves">
+            <div className="grid gap-6">
               <section className="card">
                 <h2>What would a hospital bill cost you?</h2>
                 <BillCalculator askRoom={askRoom} notes={notes} terms={terms} />

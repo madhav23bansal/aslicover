@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { rupees, short } from '@/lib/format';
 import type { Group } from '@/state/view';
-import { Amount } from './amount';
+import { BillRing } from './calculator';
 import { CheckIcon } from './check-icon';
 import type { Finding } from './report-body';
 import { Button } from './ui/button';
@@ -74,8 +74,8 @@ export function ReportSummary({
                 />
                 <div className="flex flex-1 flex-col items-start md:items-center">
                   {' '}
-                  <h3 className="mb-2 text-lg font-medium text-muted-foreground">{f.title}</h3>
-                  <p className="mb-4 font-heading text-xl md:mb-6 md:text-2xl leading-snug font-semibold text-balance">
+                  <h3 className="mb-2 text-base font-medium text-muted-foreground">{f.title}</h3>
+                  <p className="mb-4 text-xl md:mb-6 md:text-2xl leading-snug font-semibold text-balance">
                     <span className="sweep px-1" style={{ animationDelay: `${0.7 + n * 0.25}s` }}>
                       {f.says}
                     </span>
@@ -142,27 +142,11 @@ export function ReportSummary({
         <Card title={estimate ? `If your hospital bill is ${short(estimate.bill)}` : 'What’s good'}>
           {estimate && (
             <>
-              <div className="grid grid-cols-2 gap-4">
-                <p>
-                  You pay
-                  <strong className="block font-heading text-[clamp(1.6rem,3.4vw,2.4rem)] leading-tight text-bad">
-                    <Amount value={estimate.youPay} />
-                  </strong>
-                </p>
-                <p className="text-right">
-                  Policy pays
-                  <strong className="block font-heading text-[clamp(1.6rem,3.4vw,2.4rem)] leading-tight text-good">
-                    <Amount value={estimate.insurerPays} />
-                  </strong>
-                </p>
-              </div>
-              <div className="mt-2 flex h-5 gap-0.5" aria-hidden="true">
-                <i
-                  className="rounded-sm bg-fail"
-                  style={{ width: `${(estimate.youPay / estimate.bill) * 100}%` }}
-                />
-                <i className="flex-1 rounded-sm bg-pass" />
-              </div>
+              <BillRing
+                className="mx-auto w-56"
+                youPay={estimate.youPay}
+                insurerPays={estimate.insurerPays}
+              />
               <p className="mt-3 flex flex-wrap justify-between gap-x-4 text-muted-foreground">
                 <span>Estimate, {rupees(estimate.room)} room</span>
                 <Button variant="link" className="h-auto p-0" onClick={onCosts}>

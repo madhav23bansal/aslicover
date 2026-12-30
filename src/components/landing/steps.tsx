@@ -21,9 +21,7 @@ export function Steps() {
   const lean = useTransform(speed, [-2500, 0, 2500], [-7, 0, 7], { clamp: true });
   return (
     <section className="px-4 py-[clamp(5rem,11vw,8.5rem)]">
-      <h2 className="mb-12 text-center text-[clamp(1.9rem,4vw,3rem)] font-semibold">
-        40 pages in. One answer out.
-      </h2>
+      <h2 className="mb-12 text-center text-title font-semibold">40 pages in. One answer out.</h2>
       <motion.div
         ref={box}
         className="relative mx-auto max-w-5xl"
@@ -56,7 +54,7 @@ export function Steps() {
                 />
               </motion.div>
               <h3 className="text-3xl font-semibold">{title}</h3>
-              <p className="mx-auto mt-1 max-w-xs text-lg text-balance text-muted-foreground">{text}</p>
+              <p className="mx-auto mt-1 max-w-xs text-base text-balance text-muted-foreground">{text}</p>
             </li>
           ))}
         </ol>

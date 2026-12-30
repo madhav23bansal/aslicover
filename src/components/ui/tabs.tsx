@@ -64,7 +64,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        'relative h-10 rounded-full px-[clamp(0.3rem,2vw,1.4rem)] text-[clamp(0.875rem,4vw,1rem)] font-medium whitespace-nowrap text-foreground transition-colors duration-200 not-data-active:hover:text-pen data-active:text-primary-foreground',
+        'relative h-10 rounded-full px-[clamp(0.1rem,4.5vw_-_0.6rem,1.4rem)] text-sm sm:text-base font-medium whitespace-nowrap text-foreground transition-colors duration-200 not-data-active:hover:text-pen data-active:text-primary-foreground',
         className,
       )}
       {...props}

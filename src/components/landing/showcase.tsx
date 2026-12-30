@@ -10,7 +10,7 @@ import { DEMO_FIXES, DEMO_SCORES } from '@/lib/demo-fix';
 import { cn } from '@/lib/utils';
 
 const Title = ({ children }: { children: ReactNode }) => (
-  <h3 className="text-[clamp(2rem,4vw,3.2rem)] leading-none font-semibold">{children}</h3>
+  <h3 className="text-title leading-none font-semibold">{children}</h3>
 );
 
 const NEXT = [
@@ -25,7 +25,7 @@ function Fix() {
   return (
     <div className="rounded-lg bg-white p-6 pb-3 shadow-lg">
       <div className="mb-3 flex items-center gap-4">
-        <p className="font-heading text-6xl leading-none font-semibold">
+        <p className="text-score leading-none font-semibold">
           <Count value={score} />
         </p>
         <p className="leading-snug text-balance text-muted-foreground" aria-live="polite">
@@ -45,7 +45,7 @@ function Fix() {
                   onCheckedChange={() => setOn((x) => (fixed ? x.filter((y) => y !== id) : [...x, id]))}
                 />
                 <span>
-                  <span className="block text-lg font-medium">{fix}</span>
+                  <span className="block text-base font-medium">{fix}</span>
                   <span
                     className={cn(
                       'rounded-sm px-1 -mx-1 transition-colors',
@@ -92,7 +92,7 @@ const PANELS = [
     show: (
       <ul className="divide-y rounded-lg bg-white px-6 py-2 shadow-lg">
         {ADD_ONS.map(([name, verdict, tone]) => (
-          <li key={name} className="flex items-center justify-between gap-3 py-4 text-lg font-medium">
+          <li key={name} className="flex items-center justify-between gap-3 py-4 text-base font-medium">
             {name}
             <Badge variant={tone}>{verdict}</Badge>
           </li>
@@ -106,7 +106,7 @@ const PANELS = [
     color: 'bg-unsure',
     text: <Title>Questions, ready to send</Title>,
     show: (
-      <ul className="grid gap-3 text-lg">
+      <ul className="grid gap-3 text-base">
         {[
           'Can I remove the room limit at renewal?',
           'Which clause covers modern treatments?',
@@ -135,7 +135,7 @@ export function Showcase() {
   }
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-[clamp(4rem,9vw,7rem)]">
-      <h2 className="mb-8 text-center text-[clamp(1.9rem,4vw,3rem)] font-semibold">What you get</h2>
+      <h2 className="mb-8 text-center text-title font-semibold">What you get</h2>
       <Accordion
         value={[open]}
         onValueChange={(v: string[]) => v[0] && setOpen(v[0])}
@@ -157,7 +157,7 @@ export function Showcase() {
             >
               <AccordionTrigger
                 className={cn(
-                  'min-h-16 items-center px-5 font-heading text-xl font-semibold hover:no-underline lg:absolute lg:inset-0 lg:min-h-0 lg:items-end lg:justify-center lg:p-0 lg:pb-6 lg:**:data-[slot=accordion-trigger-icon]:hidden',
+                  'min-h-16 items-center px-5 text-xl font-semibold hover:no-underline lg:absolute lg:inset-0 lg:min-h-0 lg:items-end lg:justify-center lg:p-0 lg:pb-6 lg:**:data-[slot=accordion-trigger-icon]:hidden',
                   on && 'lg:invisible',
                 )}
               >

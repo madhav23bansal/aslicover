@@ -138,7 +138,7 @@ function Chip({ a, fill, onRead }: { a: AddOn; fill: string; onRead: (at: Mark) 
     <Popover>
       <PopoverTrigger
         className={cn(
-          'flex h-10 max-w-full items-center gap-2 rounded-full px-3 text-[0.95rem] font-medium md:h-11 md:gap-2.5 md:px-4 md:text-base transition-shadow hover:shadow-md aria-expanded:ring-2 aria-expanded:ring-ink',
+          'flex h-10 max-w-full items-center gap-2 rounded-full px-3 text-sm font-medium md:h-11 md:gap-2.5 md:px-4 md:text-base transition-shadow hover:shadow-md aria-expanded:ring-2 aria-expanded:ring-ink',
           fill,
         )}
       >
@@ -149,7 +149,7 @@ function Chip({ a, fill, onRead }: { a: AddOn; fill: string; onRead: (at: Mark) 
         )}
       </PopoverTrigger>
       <PopoverContent className="max-h-(--available-height) w-[min(22rem,calc(100vw-2rem))] overflow-y-auto">
-        <PopoverTitle className="font-heading text-xl font-semibold">{a.name}</PopoverTitle>
+        <PopoverTitle className="text-xl font-semibold">{a.name}</PopoverTitle>
         <p>{a.why ?? a.what}</p>
         <Catches list={a.catches} />
         {mark && (

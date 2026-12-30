@@ -31,7 +31,7 @@ export function UploadBar() {
       )}
     >
       <div className="mx-auto flex max-w-4xl items-center justify-center gap-8">
-        <p className="font-heading text-xl font-semibold max-md:hidden">Aapki policy kitna degi?</p>
+        <p className="text-xl font-semibold max-md:hidden">Aapki policy kitna degi?</p>
         <div className="max-md:w-full">
           <UploadButton className="w-full" />
         </div>

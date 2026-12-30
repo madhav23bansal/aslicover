@@ -292,11 +292,9 @@ export function ReportBody({
                 const known = list.some((f) => f.status !== 'unknown');
                 return (
                   <AccordionItem key={k} value={k}>
-                    <AccordionTrigger className="items-center gap-3 rounded-none px-5 py-4 font-heading text-xl font-semibold hover:bg-desk hover:no-underline **:data-[slot=accordion-trigger-icon]:ml-0">
+                    <AccordionTrigger className="items-center gap-3 rounded-none px-5 py-4 text-xl font-semibold hover:bg-desk hover:no-underline **:data-[slot=accordion-trigger-icon]:ml-0">
                       <span className="flex-1">{question}</span>
-                      <span
-                        className={`font-sans text-base font-medium ${bad ? 'text-bad' : 'text-muted-foreground'}`}
-                      >
+                      <span className={`text-base font-medium ${bad ? 'text-bad' : 'text-muted-foreground'}`}>
                         {!known
                           ? 'No data'
                           : bad
@@ -393,7 +391,7 @@ export function ReportBody({
             {rights.map((r) => (
               <li key={r.title}>
                 <h3>
-                  <span className="mb-1 block text-4xl">{r.figure}</span>
+                  <span className="mb-1 block text-3xl">{r.figure}</span>
                   {r.title}
                 </h3>
                 <p>{r.text}</p>

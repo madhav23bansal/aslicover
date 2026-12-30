@@ -6,13 +6,13 @@
 /* The report, the PDF page and the page-turn reader. Everything else uses Tailwind classes. */
 @layer components {
   .lead {
-    font-size: 1.25rem;
+    font-size: var(--text-xl);
     text-wrap: balance;
   }
   .quiet {
     text-wrap: balance;
     color: var(--soft);
-    font-size: 0.98rem;
+    font-size: var(--text-base);
   }
   .row {
     display: flex;
@@ -103,8 +103,8 @@
   }
   .count {
     --count: 0;
-    font-size: clamp(4rem, 8vw, 5.4rem);
-    font-weight: 650;
+    font-size: var(--text-score);
+    font-weight: 600;
     letter-spacing: -0.05em;
     line-height: 0.85;
     font-variant-numeric: tabular-nums;
@@ -163,7 +163,7 @@
   .line-zones {
     display: flex;
     padding-top: 0.3rem;
-    font-size: 0.95rem;
+    font-size: var(--text-sm);
     color: var(--soft);
   }
   .line-zones span {
@@ -171,14 +171,14 @@
   }
   .line-zones .here {
     color: var(--ink);
-    font-weight: 700;
+    font-weight: 600;
   }
   .mark {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    font-weight: 700;
-    font-size: 0.98rem;
+    font-weight: 600;
+    font-size: var(--text-base);
   }
   .mark-pass {
     color: var(--good);
@@ -223,7 +223,7 @@
     margin-bottom: 0.6rem;
   }
   .detail-says {
-    font-size: 1.15rem;
+    font-size: var(--text-base);
     font-weight: 500;
   }
   .todo strong {
@@ -338,45 +338,6 @@
     text-align: left;
   }
   /* Costs */
-  .bill-you {
-    font-size: 1.2rem;
-    margin: 1rem 0 0.5rem;
-  }
-  .bill-you strong {
-    font:
-      750 2.3rem / 1 var(--font-display),
-      sans-serif;
-  }
-  .bill-bar {
-    display: flex;
-    gap: 2px;
-    height: 20px;
-    margin-bottom: 0.6rem;
-  }
-  .bill-bar span {
-    background: var(--hl-fail);
-    border-radius: 3px;
-    transition: width 0.35s var(--ease);
-  }
-  .bill-bar span:last-child {
-    flex: 1;
-    background: var(--hl-pass);
-  }
-  .bill dl {
-    margin: 0 0 1rem;
-  }
-  .bill dl div {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    border-top: 1px solid var(--rule);
-    padding: 0.4rem 0;
-  }
-  .bill dd {
-    margin: 0;
-    font-weight: 700;
-    white-space: nowrap;
-  }
   .chart {
     margin: 0 0 1rem;
   }
@@ -417,7 +378,7 @@
     text-align: center;
   }
   .column > strong {
-    font-size: 0.98rem;
+    font-size: var(--text-base);
   }
   .column > span {
     display: block;
@@ -490,8 +451,8 @@
     gap: 0.7rem;
   }
   .score-small strong {
-    font-size: 3.4rem;
-    font-weight: 800;
+    font-size: var(--text-score);
+    font-weight: 600;
     line-height: 0.9;
   }
   .report-foot {
@@ -685,7 +646,6 @@
   }
   .count,
   .score-small strong {
-    font-family: var(--font-display), sans-serif;
     line-height: 1;
   }
   .bones i {
@@ -724,7 +684,7 @@
     text-align: center;
   }
   .summary h1 {
-    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-size: var(--text-title);
     font-weight: 600;
     margin-bottom: 0.6rem;
   }
@@ -771,7 +731,7 @@
     padding: 1.6rem;
   }
   .card h2 {
-    font-size: 1.45rem;
+    font-size: var(--text-2xl);
     font-weight: 600;
     margin-bottom: 0.8rem;
   }
@@ -826,7 +786,7 @@
     padding: 1.3rem 1.4rem;
   }
   .rights h3 {
-    font-size: 1.2rem;
+    font-size: var(--text-xl);
     font-weight: 600;
   }
   .missing {
@@ -837,7 +797,7 @@
     text-align: center;
   }
   .missing h1 {
-    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-size: var(--text-title);
     font-weight: 600;
     margin-bottom: 0.6rem;
   }
@@ -961,7 +921,6 @@
       break-before: page;
     }
     header,
-    .split,
     .brand,
     .top,
     .asks li,
@@ -969,8 +928,7 @@
       display: flex;
       align-items: center;
     }
-    header,
-    .split {
+    header {
       justify-content: space-between;
     }
     header {
@@ -979,7 +937,9 @@
     }
     .brand {
       gap: 6pt;
-      font: 600 15pt var(--font-heading);
+      font:
+        600 14pt var(--font-anek),
+        sans-serif;
     }
     /* The white half of the logo needs an edge on paper. */
     .logo path:first-child {
@@ -990,7 +950,9 @@
       margin: 14pt 0 10pt;
     }
     .total {
-      font: 700 54pt / 0.9 var(--font-heading);
+      font:
+        600 48pt / 0.9 var(--font-anek),
+        sans-serif;
     }
     h1 {
       font-size: 22pt;
@@ -1003,7 +965,7 @@
     }
     h3 {
       margin-bottom: 4pt;
-      font-size: 11.5pt;
+      font-size: 11pt;
       font-weight: 600;
       break-after: avoid;
     }
@@ -1027,22 +989,11 @@
       border-radius: 6pt;
       text-align: center;
     }
-    .split strong {
-      font: 600 17pt var(--font-heading);
-    }
-    .bar {
-      display: flex;
-      gap: 2pt;
-      height: 12pt;
-      margin: 4pt 0;
-    }
-    .bar i {
-      border-radius: 2pt;
-      background: var(--hl-fail);
-    }
-    .bar i:last-child {
-      flex: 1;
-      background: var(--hl-pass);
+    .ring-chart {
+      grid-template-columns: 140pt auto;
+      justify-content: center;
+      align-items: center;
+      gap: 20pt;
     }
     .asks {
       display: grid;

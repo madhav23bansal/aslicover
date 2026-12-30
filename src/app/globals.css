@@ -43,8 +43,16 @@
   --radius: 0.625rem;
 }
 @theme inline {
-  --font-sans: var(--font-body), sans-serif;
-  --font-heading: var(--font-display), sans-serif;
+  --font-sans: var(--font-anek), sans-serif;
+  /* Every text size on the site. Anything else is a mistake. */
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-title: clamp(2rem, 4vw, 3rem);
+  --text-hero: clamp(2rem, 6vw, 4.5rem);
+  --text-score: 3.5rem;
   --color-desk: var(--desk);
   --color-ink: var(--ink);
   --color-pen: var(--pen);
@@ -86,7 +94,7 @@
     interpolate-size: allow-keywords;
   }
   body {
-    @apply flex min-h-dvh flex-col bg-background font-sans text-[1.0625rem] leading-[1.55] text-foreground;
+    @apply flex min-h-dvh flex-col bg-background font-sans text-base leading-[1.55] text-foreground;
   }
   main {
     flex: 1;
@@ -96,7 +104,11 @@
   h1,
   h2,
   h3 {
-    @apply font-heading leading-[1.1] text-balance;
+    @apply leading-[1.1] text-balance;
+  }
+  strong,
+  b {
+    font-weight: 600;
   }
   a {
     @apply text-pen underline underline-offset-3;
