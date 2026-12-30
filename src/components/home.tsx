@@ -7,6 +7,7 @@ import { Closing } from './landing/closing';
 import { Hero } from './landing/hero';
 import { Showcase } from './landing/showcase';
 import { Steps } from './landing/steps';
+import { UploadBar } from './landing/upload-bar';
 import { Button } from './ui/button';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from './ui/popover';
 import { Progress } from './upload';
@@ -28,6 +29,7 @@ export function Home() {
       <Showcase />
       <Steps />
       <Closing />
+      <UploadBar />
       <DropAnywhere />
     </main>
   );

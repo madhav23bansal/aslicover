@@ -9,7 +9,9 @@ export function Closing() {
       <p className="mx-auto mt-4 mb-8 max-w-lg text-lg">
         Free. No sign-up. Add the schedule and the full wording.
       </p>
-      <UploadButton variant="default" />
+      <div id="end" className="mx-auto w-fit max-md:w-full">
+        <UploadButton variant="default" />
+      </div>
       <p className="mt-[clamp(4rem,9vw,7rem)] border-t border-ink/15 py-5 text-base">
         This is information, not insurance advice.
       </p>
