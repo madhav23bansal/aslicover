@@ -28,8 +28,8 @@ export function TryIt() {
   const change = (to: Partial<DemoInput>) => setInput((x) => ({ ...x, ...to }));
   const flip = (id: ClauseId) => setOn((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 pt-[clamp(4rem,9vw,7rem)]">
-      <h2 className="mb-8 text-center text-title font-semibold">Try your numbers</h2>
+    <section className="mx-auto w-full max-w-5xl px-4 pt-[clamp(1.5rem,4dvh,3.5rem)] short:pt-3">
+      <h2 className="mb-[clamp(1rem,3dvh,2rem)] text-center text-title font-semibold">Try your numbers</h2>
       <div className="grid items-center gap-x-14 gap-y-8 rounded-xl bg-white p-5 shadow-lg sm:p-8 md:grid-cols-[1.35fr_1fr] md:p-10">
         <div className="grid gap-5">
           <Dial label="Insured for" stops={AMOUNTS} value={input.cover} set={(cover) => change({ cover })} />

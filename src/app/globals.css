@@ -5,6 +5,8 @@
 
 /* The site has one light look. Without this, the components turn dark with the visitor's computer. */
 @custom-variant dark (&:is(.dark *));
+/* Small laptops and small phones: tighten the first screen so the next section shows. */
+@custom-variant short (@media (max-height: 680px));
 
 /* A policy page, a blue pen and three highlighters: green is good, yellow is partly, pink is a problem. */
 :root {

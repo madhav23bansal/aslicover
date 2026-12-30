@@ -25,10 +25,11 @@ export function Home() {
   if (stage === 'working') return <Progress />;
   return (
     <main className="w-full max-w-none overflow-x-clip">
-      <Hero />
-      <Links />
-      <Showcase />
+      <Hero>
+        <Links />
+      </Hero>
       <TryIt />
+      <Showcase />
       <Steps />
       <Closing />
       <UploadBar />
@@ -40,13 +41,13 @@ export function Home() {
 function Links() {
   const reports = useReports((s) => s.reports);
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-1 px-4 text-center">
-      <Link href="/sample" className="font-medium">
+    <div className="mt-3 flex flex-wrap short:mt-2 items-center justify-center gap-x-8 gap-y-1">
+      <Link href="/sample" className="font-medium text-white">
         See a sample report
       </Link>
       {reports.length > 0 && (
         <Popover>
-          <PopoverTrigger render={<Button variant="link" className="h-auto p-0" />}>
+          <PopoverTrigger render={<Button variant="link" className="h-auto p-0 text-white" />}>
             Your reports ({reports.length})
           </PopoverTrigger>
           <PopoverContent className="w-[min(26rem,calc(100vw-2rem))]">

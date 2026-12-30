@@ -22,7 +22,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en-IN" className={font.variable} data-scroll-behavior="smooth">
       <body>
         <header className="bg-ink text-white print:hidden">
-          <div className="mx-auto flex w-[min(1160px,100%-2.5rem)] items-center justify-between py-3.5">
+          <div className="mx-auto flex w-[min(1160px,100%-2.5rem)] items-center justify-between py-3.5 short:py-2">
             <Link
               href="/"
               className="flex items-center gap-2.5 text-2xl font-semibold text-white no-underline"
