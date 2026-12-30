@@ -7,6 +7,8 @@
 @custom-variant dark (&:is(.dark *));
 /* Small laptops and small phones: tighten the first screen so the next section shows. */
 @custom-variant short (@media (max-height: 680px));
+/* The progress screen must never scroll, so it tightens a little sooner. */
+@custom-variant snug (@media (max-height: 820px));
 
 /* A policy page, a blue pen and three highlighters: green is good, yellow is partly, pink is a problem. */
 :root {

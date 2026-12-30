@@ -37,9 +37,9 @@ export function UploadButton({
   );
 }
 
-/** The whole wait on one screen, from the moment files are chosen to the finished report. */
+/** The whole wait on one screen that never scrolls, from the moment files are chosen to the finished report. */
 export function Progress() {
-  const { files, read, done, locked, error, report, retry, reset } = useCheck();
+  const { read, done, locked, error, report, retry, reset } = useCheck();
   const router = useRouter();
   const [seconds, setSeconds] = useState(0);
   const stuck = locked !== null || !!error;
@@ -75,8 +75,8 @@ export function Progress() {
       ? 100
       : Math.max(12 + done.length * 42, 12 + 80 * (1 - Math.exp(-seconds / 18)));
   return (
-    <main className="grid w-full max-w-none content-start bg-[linear-gradient(var(--ink)_15rem,var(--desk)_0)] px-4 pt-6 pb-12 sm:pt-12">
-      <section className="panel mx-auto w-full max-w-2xl rounded-xl bg-white px-5 py-9 text-center shadow-xl sm:px-10">
+    <main className="grid w-full max-w-none content-start bg-[linear-gradient(var(--ink)_15rem,var(--desk)_0)] px-4 pt-[clamp(0.25rem,3dvh,3rem)] pb-[clamp(0.5rem,3dvh,3rem)]">
+      <section className="panel mx-auto w-full max-w-2xl rounded-xl bg-white px-5 py-[clamp(1rem,3.5dvh,2.25rem)] text-center shadow-xl sm:px-10">
         {stuck ? (
           <Trouble />
         ) : (
@@ -84,14 +84,14 @@ export function Progress() {
             <PolicyPage
               masked={!!read}
               marks={Math.min(4, Math.floor(share / 22))}
-              className="mx-auto mb-6 w-36"
+              className="mx-auto mb-[clamp(0.5rem,2.5dvh,1.5rem)] w-36 snug:[zoom:0.6] [@media(max-height:620px)]:hidden"
             />
             <h1 className="text-3xl font-semibold">Checking your policy</h1>
             <p className="mt-1 text-base text-muted-foreground">
               {seconds < 45 ? 'About half a minute.' : 'Long policies take longer. Still working.'}
             </p>
             <div
-              className="progress mx-auto mt-5 h-3 max-w-md overflow-hidden rounded-full bg-border"
+              className="progress mx-auto mt-5 h-3 max-w-md snug:mt-3 overflow-hidden rounded-full bg-border"
               aria-hidden="true"
             >
               <div
@@ -99,20 +99,23 @@ export function Progress() {
                 style={{ width: `${share}%` }}
               />
             </div>
-            <ul className="mt-7 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-4" aria-live="polite">
+            <ul
+              className="mt-7 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-4 snug:mt-4 snug:gap-y-3"
+              aria-live="polite"
+            >
               {steps.map(([label, Icon, ok]) => (
                 <li
                   key={label}
-                  className="grid justify-items-center gap-2 leading-tight font-medium text-balance"
+                  className="grid content-start justify-items-center gap-2 leading-tight snug:gap-1 font-medium text-balance"
                 >
                   <span
                     className={cn(
-                      'grid size-14 place-items-center rounded-full transition-colors duration-500',
+                      'grid size-14 snug:size-10 place-items-center rounded-full transition-colors duration-500',
                       ok ? 'bg-pass' : 'bg-desk text-muted-foreground',
                     )}
                     aria-hidden="true"
                   >
-                    {ok ? <Check className="size-7" /> : <Icon className="size-7" strokeWidth={1.9} />}
+                    {ok ? <Check className="size-1/2" /> : <Icon className="size-1/2" strokeWidth={1.9} />}
                   </span>
                   <span className={cn(!ok && 'text-muted-foreground')}>
                     {label}
@@ -123,7 +126,7 @@ export function Progress() {
             </ul>
           </>
         )}
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <div className="mt-[clamp(0.25rem,2.5dvh,1.75rem)] flex flex-wrap justify-center gap-3">
           {error && locked === null && read && (
             <Button size="lg" onClick={retry}>
               Try again
@@ -133,9 +136,6 @@ export function Progress() {
             {stuck ? 'Choose other files' : 'Stop'}
           </Button>
         </div>
-        {!stuck && files.length === 1 && (
-          <p className="mt-2 text-base text-muted-foreground">Got two policy PDFs? Upload both together.</p>
-        )}
       </section>
     </main>
   );
