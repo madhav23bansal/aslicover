@@ -1,9 +1,9 @@
 'use client';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { type BillTerms, payForBill, startingBill } from '@/lib/bill';
-import { rupees, short } from '@/lib/format';
-import { Amount } from './amount';
-import { Slider } from './ui/slider';
+import { rupees } from '@/lib/format';
+import { AMOUNTS, every } from '@/lib/place';
+import { BillRing, Dial } from './calculator';
 
 export function BillCalculator({
   terms,
@@ -20,6 +20,8 @@ export function BillCalculator({
   const [allowed, setAllowed] = useState(start.roomAllowed ?? 8000);
   const [kept, setKept] = useState(start.protectedPercent);
   const roomAllowed = askRoom ? allowed : terms.roomAllowed;
+  // A policy with a high room limit starts above the usual range.
+  const rooms = every(500, 1000, Math.max(50000, Math.ceil(start.roomPerDay / 500) * 500));
   const out = payForBill({
     ...start,
     roomAllowed,
@@ -27,100 +29,44 @@ export function BillCalculator({
     roomPerDay: room,
     protectedPercent: kept,
   });
-  const share = bill ? (out.youPay / bill) * 100 : 0;
   return (
-    <div className="bill">
-      <div className="grid gap-4">
-        <Dial
-          label={`Hospital bill: ${short(bill)}`}
-          min={50000}
-          max={5000000}
-          step={50000}
-          value={bill}
-          set={setBill}
-        />
-        <Dial
-          label={`Room charge per day: ${rupees(room)}`}
-          min={1000}
-          max={50000}
-          step={500}
-          value={room}
-          set={setRoom}
-        />
+    <div className="grid items-center gap-x-14 gap-y-8 md:grid-cols-[1.35fr_1fr]">
+      <div className="grid gap-5">
+        <Dial label="Hospital bill" stops={AMOUNTS} value={bill} set={setBill} />
+        <Dial label="Room per day" stops={rooms} value={room} set={setRoom} />
+        {askRoom && (
+          <Dial label="Price of the room your policy allows" stops={rooms} value={allowed} set={setAllowed} />
+        )}
         {terms.proportionate && roomAllowed !== null && room > roomAllowed && (
           <div>
             <Dial
-              label={`Medicines, implants, tests and ICU: ${kept}% of the bill`}
-              min={0}
-              max={90}
-              step={5}
+              label="Medicines, implants, tests and ICU"
+              unit="%"
+              stops={every(5, 0, 90)}
               value={kept}
               set={setKept}
             />
             <p className="quiet">These can’t be cut because of your room. 50% is only a starting guess.</p>
           </div>
         )}
-        {askRoom && (
-          <Dial
-            label={`Price of the room your policy allows, at your hospital: ${rupees(allowed)}`}
-            min={1000}
-            max={50000}
-            step={500}
-            value={allowed}
-            set={setAllowed}
-          />
-        )}
-      </div>
-      <div className="bill-out">
-        <p className="bill-you">
-          You pay{' '}
-          <strong>
-            <Amount value={out.youPay} />
-          </strong>
-        </p>
-        <div className="bill-bar" aria-hidden="true">
-          <span style={{ width: `${share}%` }} />
-          <span />
-        </div>
-        <p>
-          Your insurer pays <strong>{rupees(out.insurerPays)}</strong>
-        </p>
         {out.lines.length > 0 && (
-          <dl>
+          <ul className="grid gap-2">
             {out.lines.map((l) => (
-              <div key={l.label}>
-                <dt>{l.label}</dt>
-                <dd>{rupees(l.amount)}</dd>
-              </div>
+              <li
+                key={l.label}
+                className="flex justify-between gap-4 rounded-md bg-fail px-3.5 py-2.5 leading-snug"
+              >
+                <span>{l.label}</span>
+                <span className="font-medium tabular-nums">−{rupees(l.amount)}</span>
+              </li>
             ))}
-          </dl>
+          </ul>
         )}
-        <p className="quiet">An estimate for one first claim after waiting periods. {notes.join(' ')}</p>
       </div>
-    </div>
-  );
-}
-
-function Dial({
-  label,
-  set,
-  value,
-  ...range
-}: {
-  label: string;
-  min: number;
-  max: number;
-  step: number;
-  value: number;
-  set: (n: number) => void;
-}) {
-  const id = useId();
-  return (
-    <div>
-      <p id={id} className="font-medium">
-        {label}
+      <BillRing className="max-md:order-first" youPay={out.youPay} insurerPays={out.insurerPays} />
+      <p className="quiet md:col-span-2">
+        An estimate for one first claim after waiting periods. {notes.join(' ')}
       </p>
-      <Slider {...range} aria-labelledby={id} value={[value]} onValueChange={(v) => set([v].flat()[0])} />
     </div>
   );
 }

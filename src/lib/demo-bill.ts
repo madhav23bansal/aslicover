@@ -4,13 +4,11 @@ import { rupees } from './format';
 /** The example on the landing page. The numbers are the visitor's to change; the cuts follow the real calculator. */
 export type DemoInput = { cover: number; bill: number; room: number };
 export const DEMO_START: DemoInput = { cover: 800000, bill: 500000, room: 12000 };
-const LAKH = 100000;
-/** Where both amount sliders stop: close together where most policies and bills are. One list, so equal amounts line up. */
-export const AMOUNTS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50, 75, 100].map((n) => n * LAKH);
 export const ROOM = { min: 1000, max: 50000, step: 500 };
 const DAYS = 5;
 /** Five days in the room never come to more than a fifth of the bill. */
-export const roomMax = (bill: number) => Math.min(ROOM.max, bill / (DAYS * 5));
+export const roomMax = (bill: number) =>
+  Math.min(ROOM.max, Math.max(ROOM.min, Math.floor(bill / (DAYS * 5) / ROOM.step) * ROOM.step));
 /** Many policies with a room limit set it at 1% of the insured amount a day. */
 const roomLimit = (cover: number) => cover / 100;
 
@@ -24,10 +22,10 @@ export type ClauseId = (typeof DEMO_CLAUSES)[number]['id'];
 export const ALL_CLAUSES: ClauseId[] = DEMO_CLAUSES.map((c) => c.id);
 export const clauseMeans = (id: ClauseId, { cover }: DemoInput) =>
   ({
-    room: `1% of your cover: ${rupees(roomLimit(cover))} a day.`,
-    consumables: 'Gloves, masks, syringes.',
-    deductible: 'You pay the first ₹50,000.',
-    copay: 'You pay 20% of the rest.',
+    room: `${rupees(roomLimit(cover))} a day`,
+    consumables: 'Gloves, syringes',
+    deductible: 'First ₹50,000',
+    copay: '20% of the rest',
   })[id];
 
 export function demoBill(on: readonly ClauseId[], input: DemoInput = DEMO_START) {
