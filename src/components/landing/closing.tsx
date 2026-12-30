@@ -6,9 +6,7 @@ export function Closing() {
       <h2 className="text-hero leading-none font-semibold tracking-tight text-balance">
         Claim se pehle, policy samajh lo.
       </h2>
-      <p className="mx-auto mt-4 mb-8 max-w-lg text-base">
-        Free. No sign-up. Add the schedule and the full wording.
-      </p>
+      <p className="mx-auto mt-4 mb-8 max-w-lg text-base">Free. No sign-up. Just your policy PDF.</p>
       <div id="end" className="mx-auto w-fit max-md:w-full">
         <UploadButton variant="default" />
       </div>
