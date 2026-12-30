@@ -19,13 +19,14 @@ export function Dial({
   stops: number[];
   value: number;
   set: (n: number) => void;
-  unit?: '₹' | '%';
+  unit?: '₹' | '%' | '';
 }) {
   const id = useId();
   // What is being typed, kept as it is until the box is left.
+  const [notice, warn] = useState('');
   const [draft, setDraft] = useState<string | null>(null);
   const [low, high] = [stops[0], stops[stops.length - 1]];
-  const say = (n: number) => (unit === '₹' ? rupees(n) : `${n}%`);
+  const say = (n: number) => (unit === '₹' ? rupees(n) : `${n}${unit}`);
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
@@ -40,7 +41,10 @@ export function Dial({
             autoComplete="off"
             className="h-10 w-full min-w-0 bg-transparent text-right tabular-nums outline-none"
             value={draft ?? value.toLocaleString('en-IN')}
-            onFocus={(e) => e.target.select()}
+            onFocus={(e) => {
+              warn('');
+              e.target.select();
+            }}
             onChange={(e) => {
               const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
               setDraft(digits && Number(digits).toLocaleString('en-IN'));
@@ -49,7 +53,12 @@ export function Dial({
             }}
             onBlur={() => {
               const digits = draft?.replace(/\D/g, '');
-              if (digits) set(Math.min(high, Math.max(low, Number(digits))));
+              if (digits) {
+                const adjusted = Math.min(high, Math.max(low, Number(digits)));
+                if (adjusted !== Number(digits))
+                  warn(`Adjusted to ${say(adjusted)}. Range ${say(low)} – ${say(high)}.`);
+                set(adjusted);
+              }
               setDraft(null);
             }}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
@@ -57,6 +66,11 @@ export function Dial({
           {unit === '%' && <span aria-hidden="true">%</span>}
         </span>
       </div>
+      {notice && (
+        <p role="status" className="text-sm text-mid">
+          {notice}
+        </p>
+      )}
       <Slider
         className="mt-1"
         max={stops.length - 1}
@@ -64,6 +78,7 @@ export function Dial({
         say={() => say(value)}
         value={[place(stops, value)]}
         onValueChange={(v) => {
+          warn('');
           setDraft(null);
           set(stops[Math.round([v].flat()[0])]);
         }}

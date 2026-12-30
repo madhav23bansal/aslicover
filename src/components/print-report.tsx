@@ -1,4 +1,4 @@
-import { rupees, short } from '@/lib/format';
+import { rupees } from '@/lib/format';
 import type { Advice } from '@/lib/score';
 import type { Group } from '@/state/view';
 import type { AddOn } from './add-ons';
@@ -96,9 +96,16 @@ export function PrintReport({
 
         {estimate && (
           <>
-            <h2>If your hospital bill is {short(estimate.bill)}</h2>
-            <BillRing className="ring-chart" youPay={estimate.youPay} insurerPays={estimate.insurerPays} />
-            <p className="small">Estimate with a {rupees(estimate.room)} room.</p>
+            <h2>Bill of {rupees(estimate.bill)}</h2>
+            <BillRing
+              key={`${estimate.bill}-${estimate.youPay}`}
+              className="ring-chart"
+              youPay={estimate.youPay}
+              insurerPays={estimate.insurerPays}
+            />
+            <p className="small">
+              Estimate with a {rupees(estimate.room)} room. {estimate.description}
+            </p>
           </>
         )}
 

@@ -11,7 +11,7 @@ import { TryIt } from './landing/try-it';
 import { UploadBar } from './landing/upload-bar';
 import { Button } from './ui/button';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from './ui/popover';
-import { Progress } from './upload';
+import { Progress, ReviewFiles } from './upload';
 
 export function Home() {
   const stage = useCheck((s) => s.stage);
@@ -23,6 +23,13 @@ export function Home() {
     [],
   );
   if (stage === 'working') return <Progress />;
+  if (stage === 'review')
+    return (
+      <>
+        <ReviewFiles />
+        <DropAnywhere />
+      </>
+    );
   return (
     <main className="w-full max-w-none overflow-x-clip">
       <Hero>

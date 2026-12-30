@@ -5,14 +5,18 @@ import { useReports } from '@/state/reports';
 import { HoldButton } from './hold-button';
 import { Button } from './ui/button';
 
-export function CopyQuestions({ text }: { text: string }) {
-  const [state, setState] = useState('Copy questions');
+export function CopyQuestions({ text, label = 'Copy questions' }: { text: string; label?: string }) {
+  const [state, setState] = useState(label);
   return (
     <Button
       variant="outline"
+      className="text-ink"
       onClick={() =>
         navigator.clipboard.writeText(text).then(
-          () => setState('Copied'),
+          () => {
+            setState('Copied');
+            setTimeout(() => setState(label), 2000);
+          },
           () => setState('Select the text to copy it'),
         )
       }
@@ -35,9 +39,9 @@ export function DeleteReport({ id }: { id: string }) {
   const [sure, setSure] = useState(false);
   const [error, setError] = useState('');
   async function remove() {
-    router.push('/');
     try {
       await useReports.getState().remove(id);
+      router.push('/');
     } catch {
       setError('The report was not deleted. Try again.');
     }

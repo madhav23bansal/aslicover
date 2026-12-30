@@ -1,7 +1,9 @@
 'use client';
 import { Check, EyeOff, FileText, FileWarning, ListChecks, type LucideIcon, Umbrella } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
+import { morph } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { useCheck } from '@/state/check';
 import { Magnetic } from './magnetic';
@@ -10,9 +12,10 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 
 export function UploadButton({
+  label = 'Upload your policy',
   variant = 'marker',
   className,
-}: Pick<ComponentProps<typeof Button>, 'variant' | 'className'>) {
+}: Pick<ComponentProps<typeof Button>, 'variant' | 'className'> & { label?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const choose = useCheck((s) => s.choose);
   return (
@@ -24,14 +27,17 @@ export function UploadButton({
         multiple
         hidden
         onChange={(e) => {
-          // Only the button that was used travels, because two can't share a name.
-          e.target.nextElementSibling?.classList.add('to-progress');
-          choose(e.target.files);
+          const files = Array.from(e.target.files ?? []);
           e.target.value = '';
+          if (!files.length) return;
+          if (useCheck.getState().stage === 'review') return choose(files);
+          // Only the activated button travels to the review screen.
+          e.target.nextElementSibling?.classList.add('to-progress');
+          morph(() => choose(files), 'send');
         }}
       />
       <Button variant={variant} size="xl" className={className} onClick={() => input.current?.click()}>
-        Upload your policy
+        {label}
       </Button>
     </Magnetic>
   );
@@ -129,6 +135,12 @@ export function Progress() {
             </ul>
           </>
         )}
+        {read && !stuck && <p className="quiet mt-4">Stopping cannot recall text already sent.</p>}
+        {error && locked === null && (
+          <Link className="block mt-4" href="/sample">
+            Explore the sample report
+          </Link>
+        )}
         <div className="mt-[clamp(0.25rem,2.5dvh,1.75rem)] flex flex-wrap justify-center gap-3">
           {error && locked === null && read && (
             <Button size="lg" onClick={retry}>
@@ -179,5 +191,79 @@ function Trouble() {
         </form>
       )}
     </>
+  );
+}
+
+export function ReviewFiles() {
+  const { files, error, confirm, removeFile, forget } = useCheck();
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    title.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <main className="my-10 max-w-xl">
+      <h1 ref={title} tabIndex={-1} className="text-3xl font-semibold outline-none">
+        Check your documents
+      </h1>
+      <p className="quiet mt-2">
+        Add your schedule for amounts and policy wording for rules. Up to five PDFs.
+      </p>
+      <section className="card my-6">
+        <ul className="divide-y">
+          {files.map((file, n) => (
+            <li
+              key={`${file.name}-${file.size}-${file.lastModified}`}
+              className="flex items-center gap-3 py-2"
+            >
+              <FileText className="shrink-0 text-pen" />
+              <span className="flex-1 wrap-anywhere">{file.name}</span>
+              <Button
+                variant="link"
+                className="px-0"
+                aria-label={`Remove ${file.name}`}
+                onClick={() => removeFile(n)}
+              >
+                Remove
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {error && (
+          <p role="alert" className="text-bad">
+            {error}
+          </p>
+        )}
+        {files.length < 5 && (
+          <UploadButton
+            label={files.length ? 'Add another PDF' : 'Choose PDFs'}
+            variant="outline"
+            className="mt-3 h-11 text-base"
+          />
+        )}
+      </section>
+      <p>
+        <strong>Before you continue</strong>
+      </p>
+      <p className="mt-1">
+        Your PDF stays in this browser. We send extracted text to an AI provider. It may include medical
+        details or names we missed.
+      </p>
+      <p className="quiet mt-3">This browser saves your PDF and report. Delete both from the report page.</p>
+      <div className="row mt-6">
+        <Button
+          variant="marker"
+          className="to-progress"
+          size="xl"
+          disabled={!files.length}
+          onClick={() => morph(confirm, 'send')}
+        >
+          Analyse policy
+        </Button>
+        <Button variant="link" onClick={forget}>
+          Cancel
+        </Button>
+      </div>
+    </main>
   );
 }

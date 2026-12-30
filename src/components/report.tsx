@@ -1,11 +1,11 @@
-import { type BillTerms, payForBill, startingBill } from '@/lib/bill';
+import Link from 'next/link';
+import type { BillTerms } from '@/lib/bill';
 import type { Report } from '@/lib/facts';
 import { short } from '@/lib/format';
 import { riderKey } from '@/lib/marks';
 import { rightsFor } from '@/lib/rights';
 import { type Check, coverPlan, riderView, type Status, scoreReport, solid } from '@/lib/score';
 import type { AddOn } from './add-ons';
-import { BillCalculator } from './bill';
 import { CoverChart } from './cover-chart';
 import { DeleteReport, SavePdf } from './report-actions';
 import { type Finding, type Question, ReportBody } from './report-body';
@@ -78,7 +78,7 @@ export function ReportView({
         status: c.status,
         title: c.title,
         ask: c.action ?? '',
-        copy: `${c.title}: ${c.says} ${c.action}`,
+        copy: `Could you confirm the terms for ${c.title.toLowerCase()} under my plan and point me to the relevant clause? My report says “${c.says}”`,
       })),
     ...(missing.length
       ? [
@@ -124,32 +124,37 @@ export function ReportView({
         .filter((b) => b.id !== 'restore' || firstClaimRefill)
         .reduce((n, b) => n + b.amount, 0) ?? 0);
   const limited = solid(room) && room.finding !== 'no_limit';
+  const missingTerms = [
+    !plan && 'sum insured',
+    !solid(room) && 'room limit',
+    limited && !roomAllowed && 'daily price of the eligible room',
+    limited && !cutStated && 'whether a costlier room reduces other charges',
+    (!solid(copay) ||
+      copay.finding === 'only_in_some_cases' ||
+      (copay.finding === 'every_claim' && copay.amount === null)) &&
+      'applicable co-pay',
+    (!solid(facts.deductible) ||
+      (facts.deductible.finding === 'applies' && facts.deductible.amount === null)) &&
+      'deductible',
+  ].filter((x): x is string => !!x);
   const notes = [
-    ...(consumablesCovered ? [] : ['Assumes consumables are 10% of the bill and are not paid.']),
-    ...(solid(room) ? [] : ['Room limit not found, so none is applied.']),
-    ...(limited && !cutStated ? ['Assumes charges that depend on the room are cut in proportion.'] : []),
-    ...(limited && cutStated && facts.proportionate_deduction?.finding === 'does_not_apply'
-      ? ['You also pay the extra room charge for each day.']
-      : []),
-    ...(solid(copay) && copay.finding === 'only_in_some_cases'
-      ? ['Leaves out the co-pay that applies only in some cases.']
-      : []),
-    ...(solid(copay) ? [] : ['Co-pay not found, so none is applied.']),
-    ...(solid(facts.disease_sublimits) && facts.disease_sublimits.finding === 'some'
-      ? ['Illness limits can raise your share further.']
+    ...(!solid(facts.consumables)
+      ? ['Consumables unconfirmed. Assumes 10% unpaid.']
+      : !consumablesCovered
+        ? ['Assumes 10% for excluded consumables.']
+        : []),
+    ...(!solid(facts.disease_sublimits) || facts.disease_sublimits.finding === 'some'
+      ? ['Illness limits may increase your share.']
       : []),
   ];
   const terms: BillTerms = {
     roomAllowed,
-    proportionate: !cutStated || facts.proportionate_deduction?.finding === 'applies',
+    proportionate: facts.proportionate_deduction?.finding === 'applies',
     consumablesCovered,
     deductible: solid(facts.deductible) ? (facts.deductible.amount ?? 0) : 0,
     copayPercent: solid(copay) && copay.finding === 'every_claim' ? (copay.amount ?? 0) : 0,
     coverAvailable: cover,
   };
-  const askRoom = limited && roomAllowed === null;
-  const start = startingBill(terms, askRoom);
-  const paid = payForBill(start);
   const restore = plan?.buckets.find((b) => b.id === 'restore')?.amount;
 
   return (
@@ -170,40 +175,27 @@ export function ReportView({
         questions={questions}
         rights={rightsFor(profile, today)}
         files={report.docs.map((d, n) => ({ name: d.name, url: urls[n] }))}
-        estimate={
-          plan
-            ? {
-                bill: start.bill,
-                room: start.roomPerDay,
-                youPay: paid.youPay,
-                insurerPays: paid.insurerPays,
-              }
-            : null
-        }
+        terms={terms}
+        missingTerms={missingTerms}
+        notesForBill={notes}
         costs={
           plan ? (
-            <div className="grid gap-6">
-              <section className="card">
-                <h2>What would a hospital bill cost you?</h2>
-                <BillCalculator askRoom={askRoom} notes={notes} terms={terms} />
-              </section>
-              <section className="card">
-                <h2>How does your cover grow?</h2>
-                {plan.unlimited ? (
-                  <p>Your base cover is unlimited, so it doesn’t need to grow.</p>
-                ) : (
-                  <>
-                    <CoverChart years={plan.years} />
-                    <p className="quiet">
-                      If you make no claims.{' '}
-                      {restore
-                        ? `A refill of ${short(restore)} comes on top, with conditions.`
-                        : 'No refill was found if your cover runs out.'}
-                    </p>
-                  </>
-                )}
-              </section>
-            </div>
+            <section className="card">
+              <h2>How does your cover grow?</h2>
+              {plan.unlimited ? (
+                <p>Your base cover is unlimited, so it doesn’t need to grow.</p>
+              ) : (
+                <>
+                  <CoverChart years={plan.years} />
+                  <p className="quiet">
+                    If you make no claims.{' '}
+                    {restore
+                      ? `A refill of ${short(restore)} comes on top, with conditions.`
+                      : 'No refill was found if your cover runs out.'}
+                  </p>
+                </>
+              )}
+            </section>
           ) : (
             <p className="empty">
               Your documents don’t state the sum insured. Add the policy schedule to see costs.
@@ -217,6 +209,9 @@ export function ReportView({
           is information, not insurance advice.
         </p>
         <div className="row">
+          <Link className="rounded-lg bg-marker px-5 py-2 font-semibold text-ink no-underline" href="/">
+            {id ? 'Check another policy' : 'Check my policy'}
+          </Link>
           <SavePdf />
           {id && <DeleteReport id={id} />}
         </div>

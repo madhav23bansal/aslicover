@@ -182,6 +182,12 @@ describe('bill', () => {
     copayPercent: 0,
     coverAvailable: 50e5,
   };
+  it('charges only room excess for three days without proportional cuts', () => {
+    const stay = { ...base, roomAllowed: 8000, roomPerDay: 12000, days: 3, proportionate: false };
+    expect(payForBill(stay).youPay).toBe(12000);
+    expect(payForBill({ ...stay, roomPerDay: 8000 }).youPay).toBe(0);
+    expect(payForBill({ ...stay, proportionate: true, protectedPercent: 50 }).youPay).toBe(166667);
+  });
   it('cuts room-linked charges in proportion', () => expect(payForBill(base).youPay).toBe(333333));
   it('never cuts medicines, implants, tests or ICU because of the room', () => {
     expect(payForBill({ ...base, protectedPercent: 40 }).youPay).toBe(200000);

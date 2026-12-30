@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Logo } from '@/components/art';
 import { PageCounts } from '@/components/page-counts';
 import { Providers } from '@/components/providers';
-import { NAME, REPO, SITE } from '@/lib/site';
+import { ReportsMenu } from '@/components/reports-menu';
+import { NAME, SITE } from '@/lib/site';
 import './globals.css';
 
 const font = Anek_Latin({ subsets: ['latin', 'latin-ext'], variable: '--font-anek' });
@@ -30,9 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <Logo />
               {NAME}
             </Link>
-            <a href={REPO} className="font-medium text-white">
-              GitHub
-            </a>
+            <ReportsMenu />
           </div>
         </header>
         <Providers>{children}</Providers>

@@ -1,20 +1,19 @@
 'use client';
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { type BillTerms, payForBill, startingBill } from '@/lib/bill';
 import type { Mark, Report } from '@/lib/facts';
 import type { Right } from '@/lib/rights';
 import { type Check, FIXES, fixable, type Status, scoreReport } from '@/lib/score';
 import { type Group, type Place, resetView, useView } from '@/state/view';
 import { type AddOn, AddOns } from './add-ons';
-import { StatusMark } from './art';
+import { BillCalculator } from './bill';
 import { CheckIcon } from './check-icon';
-import { PdfPage } from './pdf-page';
+import { ClauseDialog, PolicyDetails } from './policy-details';
 import { PrintReport } from './print-report';
 import { type Note, Reader } from './reader';
 import { CopyQuestions } from './report-actions';
-import { type Estimate, ReportSummary } from './report-summary';
+import { ReportSummary } from './report-summary';
 import { ScoreLine } from './score-line';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
-import { Button } from './ui/button';
 import { Switch } from './ui/switch';
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from './ui/tabs';
 
@@ -36,11 +35,9 @@ export type Question = {
 type Files = { name: string; url: string }[];
 
 const TABS = [
-  ['summary', 'Summary'],
-  ['findings', 'Findings'],
-  ['costs', 'Costs'],
-  ['addons', 'Add-ons'],
-  ['improve', 'To do'],
+  ['summary', 'Overview'],
+  ['findings', 'Policy details'],
+  ['improve', 'Renewal'],
 ] as const;
 const GROUPS: [Group, string][] = [
   ['bill', 'Will it pay the whole bill?'],
@@ -51,92 +48,6 @@ const GROUPS: [Group, string][] = [
 ];
 
 const URGENT: Status[] = ['fail', 'partial', 'unknown', 'pass'];
-
-/** The page a finding was read from, or a plain reason why there isn't one. */
-function Proven({
-  f,
-  files,
-  onRead,
-}: {
-  f: Finding;
-  files: Files;
-  onRead: (at: { doc: number; page: number }) => void;
-}) {
-  const [pick, setPick] = useState(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new finding starts at its best proof
-  useEffect(() => setPick(0), [f.id]);
-  const mark = f.marks[pick] ?? f.marks[0];
-  if (f.group === 'insurer' && f.source)
-    return (
-      <div className="sheet-note">
-        <p>This comes from published insurer figures, not from your policy.</p>
-        <a href={f.source.url}>{f.source.label}</a>
-      </div>
-    );
-  if (!mark)
-    return (
-      <div className="sheet-note">
-        <p>Your documents don’t say anything about this, so there is nothing to highlight.</p>
-        <p className="quiet">Ask your insurer to point you to the clause.</p>
-      </div>
-    );
-  return (
-    <>
-      <div className="proof-head">
-        <div className="proof-pages">
-          {f.marks.map((m, n) => (
-            <Button
-              key={`${m.doc}-${m.page}-${m.boxes[0]?.join()}`}
-              size="sm"
-              variant="outline"
-              className="text-base aria-pressed:border-ink aria-pressed:bg-partly"
-              aria-pressed={m === mark}
-              onClick={() => setPick(n)}
-            >
-              Page {m.page}
-            </Button>
-          ))}
-        </div>
-        <Button variant="link" className="h-auto p-0" onClick={() => onRead(mark)}>
-          Read full policy
-        </Button>
-      </div>
-      <PdfPage
-        url={files[mark.doc].url}
-        mark={mark}
-        status={f.status}
-        label={`${f.title}, page ${mark.page}`}
-        onOpen={() => onRead(mark)}
-      />
-    </>
-  );
-}
-
-function Detail({ f, children }: { f: Finding; children: ReactNode }) {
-  return (
-    <div className="detail">
-      <h2>{f.title}</h2>
-      <StatusMark status={f.status} />
-      {f.quote ? (
-        <blockquote className={`quote quote-${f.status}`}>{f.quote}</blockquote>
-      ) : (
-        <p className="detail-says">{f.says}</p>
-      )}
-      <p>{f.why}</p>
-      {f.action && (
-        <p className="todo">
-          <strong>What to do</strong> {f.action}
-        </p>
-      )}
-      <div className="proof">{children}</div>
-      {f.source && f.group !== 'insurer' && (
-        <p className="quiet">
-          Checked against <a href={f.source.url}>{f.source.label}</a>
-        </p>
-      )}
-    </div>
-  );
-}
 
 export function ReportBody({
   sample,
@@ -149,7 +60,9 @@ export function ReportBody({
   rights,
   files,
   costs,
-  estimate,
+  terms,
+  missingTerms,
+  notesForBill,
 }: {
   sample?: boolean;
   report: Pick<Report, 'facts' | 'profile'>;
@@ -161,38 +74,38 @@ export function ReportBody({
   rights: Right[];
   files: Files;
   costs: ReactNode;
-  estimate: Estimate | null;
+  terms: BillTerms;
+  missingTerms: string[];
+  notesForBill: string[];
 }) {
   const date = new Date(today);
   const now = scoreReport(report, date);
-  const failed = findings.filter((f) => f.section === 'dealbreakers' && f.status === 'fail');
-  const inGroup = (g: Group) => findings.filter((f) => f.group === g);
+  const [input, change] = useState(() => startingBill(terms));
+  const room = findings.find((f) => f.id === 'room_rent');
+  const description = [
+    'First eligible claim after waiting periods.',
+    input.roomAllowed !== null
+      ? input.proportionate
+        ? `Assumes ${input.protectedPercent}% of remaining charges are unaffected by room rate.`
+        : `Assumes ${input.days} days in the room.`
+      : '',
+    ...notesForBill,
+  ].join(' ');
+  const estimate = missingTerms.length
+    ? null
+    : { bill: input.bill, room: input.roomPerDay, ...payForBill(input), description };
 
-  const { tab, group, finding: open, reading, fixed, toggleFix } = useView();
+  const { tab, reading, fixed, toggleFix } = useView();
+  const [current, show] = useState<Finding | null>(null);
   const setReading = (at: Place | null) => useView.setState({ reading: at });
-  const setOpen = (finding: string) => useView.setState({ finding });
-  const setTab = (to: string) => useView.setState({ tab: to });
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new report starts the view again
-  useLayoutEffect(() => resetView(inGroup('bill')[0]?.id ?? ''), []);
-  const current = group ? inGroup(group).find((f) => f.id === open) : undefined;
+  const tabs = useRef<HTMLDivElement>(null);
+  const setTab = (tab: string) => {
+    useView.setState({ tab });
+    if (tab === 'findings') requestAnimationFrame(() => tabs.current?.scrollIntoView({ block: 'start' }));
+  };
+  useLayoutEffect(() => resetView(), []);
   const next = scoreReport(report, date, fixed);
   const options = fixable(now.checks);
-  const tabs = useRef<HTMLDivElement>(null);
-
-  // On a phone the page sits under its finding; on a wide screen it stays beside the list.
-  const [wide, setWide] = useState(true);
-  useEffect(() => {
-    const q = matchMedia('(min-width: 900px)');
-    const set = () => setWide(q.matches);
-    set();
-    q.addEventListener('change', set);
-    return () => q.removeEventListener('change', set);
-  }, []);
-
-  function show(f: Finding) {
-    useView.setState({ tab: 'findings', group: f.group, finding: f.id });
-    tabs.current?.scrollIntoView({ block: 'start' });
-  }
   const notes: Note[] = [
     ...findings.flatMap((f) =>
       f.marks.slice(0, 1).map((mark) => ({ id: f.id, title: f.title, says: f.says, status: f.status, mark })),
@@ -203,53 +116,32 @@ export function ReportBody({
         .map((mark) => ({ id: a.id, title: a.name, says: a.what, status: 'unknown' as const, mark })),
     ),
   ];
-  const proven = (f: Finding) => <Proven f={f} files={files} onRead={setReading} />;
 
   return (
     <>
-      <section className="summary">
-        {sample && (
-          <p className="mb-4 w-fit rounded-md bg-partly px-4 py-1 text-ink">
-            Sample report. The insurer and policy are fictional.
-          </p>
-        )}
-        <p className="policy-name">{name}</p>
-        <h1>{now.verdict}</h1>
-        {now.total === null ? (
-          <p className="lead">
-            Your documents answer too few of the rules for a fair score. Add the full policy wording.
-          </p>
-        ) : (
-          <>
-            <p className="score">
-              <strong
-                className="count"
-                style={{ '--count': now.total } as React.CSSProperties}
-                aria-hidden="true"
-              />
-              <span className="sr-only">{now.total}</span> <span>out of 100</span>
-            </p>
-            <ScoreLine score={now.total} />
-          </>
-        )}
-        {failed.length > 0 && now.total !== null && (
-          <p>
-            {failed.length === 1 ? 'One deal-breaker keeps' : `${failed.length} deal-breakers keep`} this
-            score below 60.
-          </p>
-        )}
-        {now.provisional && now.total !== null && (
-          <p className="quiet">
-            Provisional: {now.known} of {now.outOf} checks could be read from your documents.
-          </p>
-        )}
+      <section className="summary text-left! pt-4!">
+        <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+          {sample && (
+            <span className="rounded bg-partly px-2 text-sm font-medium text-ink">Fictional sample</span>
+          )}
+          <span className="text-on-ink">{name}</span>
+        </div>
+        <BillCalculator
+          input={input}
+          change={change}
+          initial={startingBill(terms)}
+          missing={missingTerms}
+          description={description}
+          page={room?.marks[0]?.page}
+          showRoom={() => room && show(room)}
+        />
       </section>
 
       <Tabs value={tab} onValueChange={(v: string) => setTab(v)} className="block">
         <div ref={tabs} className="report-tabs w-fit scroll-mt-3">
           <TabsList className="relative h-auto! gap-0 rounded-full bg-white p-1.5 shadow-lg ring-1 ring-ink/8">
             <TabsIndicator />
-            {TABS.filter(([k]) => k !== 'addons' || addOns.length > 0).map(([k, label]) => (
+            {TABS.map(([k, label]) => (
               <TabsTrigger key={k} value={k}>
                 {label}
               </TabsTrigger>
@@ -258,94 +150,27 @@ export function ReportBody({
         </div>
 
         <TabsContent keepMounted value="summary" className="report-summary">
-          <ReportSummary
-            findings={findings}
-            groups={GROUPS}
-            estimate={estimate}
-            onFinding={show}
-            onGroup={(g) => {
-              const f = inGroup(g)[0];
-              if (f) show(f);
-            }}
-            onCosts={() => {
-              setTab('costs');
-              tabs.current?.scrollIntoView({ block: 'start' });
-            }}
-          />
+          <ReportSummary findings={findings} onFinding={show} questions={questions} />
         </TabsContent>
 
         <TabsContent keepMounted value="findings" className="panel-body">
-          <div className="findings card">
-            <Accordion
-              value={group ? [group] : []}
-              onValueChange={(v: Group[]) => {
-                const to = v[0] ?? null;
-                // Beside the open proof, one question always stays open.
-                if (!to && wide) return;
-                useView.setState({ group: to, finding: wide && to ? (inGroup(to)[0]?.id ?? '') : '' });
-              }}
-            >
-              {GROUPS.map(([k, question]) => {
-                const list = inGroup(k);
-                const bad = list.filter((f) => f.status === 'fail').length;
-                const good = list.filter((f) => f.status === 'pass').length;
-                const known = list.some((f) => f.status !== 'unknown');
-                return (
-                  <AccordionItem key={k} value={k}>
-                    <AccordionTrigger className="items-center gap-3 rounded-none px-5 py-4 text-xl font-semibold hover:bg-desk hover:no-underline **:data-[slot=accordion-trigger-icon]:ml-0">
-                      <span className="flex-1">{question}</span>
-                      <span className={`text-base font-medium ${bad ? 'text-bad' : 'text-muted-foreground'}`}>
-                        {!known
-                          ? 'No data'
-                          : bad
-                            ? `${bad} ${bad === 1 ? 'problem' : 'problems'}`
-                            : `${good} of ${list.length} good`}
-                      </span>
-                    </AccordionTrigger>
-                    <AccordionContent className="px-2 pb-4">
-                      <ul className="finding-list">
-                        {list.map((f) => (
-                          <li key={f.id} className={f.id === open ? 'open' : ''}>
-                            <button
-                              type="button"
-                              aria-expanded={f.id === open}
-                              onClick={() => setOpen(!wide && f.id === open ? '' : f.id)}
-                            >
-                              <StatusMark status={f.status} bare />
-                              <span className="text-muted-foreground">
-                                <strong>{f.title}</strong>
-                                {f.says}
-                              </span>
-                            </button>
-                            {!wide && f.id === open && tab === 'findings' && (
-                              <Detail f={f}>{proven(f)}</Detail>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </AccordionContent>
-                  </AccordionItem>
-                );
-              })}
-            </Accordion>
-            {wide && tab === 'findings' && current && (
-              <aside aria-label="Details">
-                <Detail f={current}>{proven(current)}</Detail>
-              </aside>
-            )}
-          </div>
-        </TabsContent>
-
-        <TabsContent keepMounted value="costs" className="panel-body">
-          {costs}
+          <PolicyDetails findings={findings} show={show} />
         </TabsContent>
 
         <TabsContent keepMounted value="improve" className="panel-body">
           <div className="halves">
             <section className="card">
-              <h2>What if you fixed it?</h2>
+              <h2>Policy score {now.total !== null ? `· ${now.total}/100` : ''}</h2>
+              <p className="quiet mb-4">
+                Asli Cover’s own rating.{' '}
+                {now.provisional ? `Based on ${now.known} of ${now.outOf} checks.` : ''}
+              </p>
               {options.length === 0 || next.total === null ? (
-                <p>There is nothing big left to fix.</p>
+                <p>
+                  {next.total === null
+                    ? 'Add the full policy wording to get a score.'
+                    : 'No major changes suggested.'}
+                </p>
               ) : (
                 <>
                   <p className="score score-small" aria-live="polite">
@@ -386,6 +211,16 @@ export function ReportBody({
               <CopyQuestions text={questions.map((q) => `- ${q.copy}`).join('\n')} />
             </section>
           </div>
+          <details className="mt-6">
+            <summary className="py-3 text-xl">Cover over time</summary>
+            {costs}
+          </details>
+          {addOns.length > 0 && (
+            <section id="addons" className="mt-6">
+              <h2 className="mb-4 text-2xl font-semibold">Add-ons</h2>
+              <AddOns list={addOns} onRead={setReading} />
+            </section>
+          )}
           <h2 className="mt-12 mb-5 text-center text-3xl font-semibold">Your rights</h2>
           <ul className="rights">
             {rights.map((r) => (
@@ -399,10 +234,6 @@ export function ReportBody({
               </li>
             ))}
           </ul>
-        </TabsContent>
-
-        <TabsContent keepMounted value="addons" className="panel-body">
-          <AddOns list={addOns} onRead={setReading} />
         </TabsContent>
       </Tabs>
 
@@ -421,6 +252,16 @@ export function ReportBody({
         files={files}
       />
 
+      {current && (
+        <ClauseDialog
+          key={current.id}
+          f={current}
+          files={files}
+          onRead={setReading}
+          onDismiss={() => show(null)}
+          question={questions.find((q) => q.id === current.id)?.copy}
+        />
+      )}
       {reading && (
         <Reader
           files={files}
@@ -431,7 +272,11 @@ export function ReportBody({
             setReading(null);
             const f = findings.find((y) => y.id === x);
             if (f) show(f);
-            else setTab('addons');
+            else {
+              show(null);
+              setTab('improve');
+              requestAnimationFrame(() => document.getElementById('addons')?.scrollIntoView());
+            }
           }}
         />
       )}

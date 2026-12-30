@@ -10,7 +10,7 @@ import { useReports } from './reports';
 
 type Read = { docs: Doc[]; placed: Placed[]; passages: Passage[]; hidden: number; policy: string };
 type Check = {
-  stage: 'choose' | 'working';
+  stage: 'choose' | 'review' | 'working';
   files: File[];
   passwords: Record<number, string>;
   /** The file that needs a password. */
@@ -21,7 +21,9 @@ type Check = {
   done: string[];
   /** The finished report. */
   report: string | null;
-  choose: (list: FileList | null | undefined) => void;
+  choose: (list: FileList | File[] | null | undefined) => void;
+  removeFile: (index: number) => void;
+  confirm: () => void;
   unlock: (password: string) => void;
   retry: () => void;
   reset: () => void;
@@ -179,11 +181,27 @@ export const useCheck = create<Check>()((set, get) => {
   return {
     ...START,
     choose: (list) => {
-      const files = [...(list ?? [])].slice(0, 5);
-      if (!files.length) return;
-      // The transition runs its change a moment later, so only the screen waits for it.
-      set({ ...START, files });
-      morph(() => set({ stage: 'working' }), 'send');
+      if (!list?.length || get().stage === 'working') return;
+      const files = [...get().files, ...list].filter(
+        (file, n, all) =>
+          all.findIndex(
+            (f) => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified,
+          ) === n,
+      );
+      const error =
+        files.length > 5
+          ? 'Choose up to five PDFs. The new selection was not added.'
+          : [...list].some((f) => !f.name.toLowerCase().endsWith('.pdf') && f.type !== 'application/pdf')
+            ? 'Choose PDF files only. The new selection was not added.'
+            : '';
+      set({ stage: 'review', error, files: error ? get().files : files });
+    },
+    removeFile: (index) => {
+      if (get().stage === 'review') set({ files: get().files.filter((_, n) => n !== index), error: '' });
+    },
+    confirm: () => {
+      if (get().stage !== 'review' || !get().files.length) return;
+      set({ stage: 'working' });
       start();
     },
     unlock: (password) => {
@@ -193,6 +211,7 @@ export const useCheck = create<Check>()((set, get) => {
       start();
     },
     retry: () => {
+      if (get().stage !== 'working') return;
       if (!get().read) return void start();
       set({ error: '', done: [] });
       abort = new AbortController();

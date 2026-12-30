@@ -1,6 +1,7 @@
 export type BillInput = {
   bill: number;
   roomPerDay: number;
+  days?: number;
   /** Room rent the policy allows per day; null when there is no limit. */
   roomAllowed: number | null;
   proportionate: boolean;
@@ -31,6 +32,8 @@ export function payForBill(i: BillInput): { youPay: number; insurerPays: number;
       'Cut because the room costs more than your limit',
       left * (1 - i.protectedPercent / 100) * (1 - i.roomAllowed / i.roomPerDay),
     );
+  if (!i.proportionate && i.roomAllowed !== null && i.roomPerDay > i.roomAllowed)
+    cut('Room charges above your daily limit', (i.roomPerDay - i.roomAllowed) * (i.days ?? 1));
   cut('Deductible', i.deductible);
   cut(`Co-pay of ${i.copayPercent}%`, (left * i.copayPercent) / 100);
   cut('Above your available cover', left - i.coverAvailable);
@@ -40,11 +43,11 @@ export function payForBill(i: BillInput): { youPay: number; insurerPays: number;
 
 export type BillTerms = Omit<BillInput, 'bill' | 'roomPerDay' | 'consumablesPercent' | 'protectedPercent'>;
 /** Where the calculator starts, and what the report's summary shows. */
-export const startingBill = (terms: BillTerms, roomUnknown: boolean): BillInput => ({
+export const startingBill = (terms: BillTerms): BillInput => ({
   ...terms,
   bill: 1000000,
   roomPerDay: terms.roomAllowed ? Math.round(terms.roomAllowed * 1.5) : 10000,
-  roomAllowed: roomUnknown ? 8000 : terms.roomAllowed,
+  days: 3,
   consumablesPercent: 10,
   protectedPercent: 50,
 });
